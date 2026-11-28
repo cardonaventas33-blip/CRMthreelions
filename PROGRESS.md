@@ -11,9 +11,9 @@ precio) y la autorización de IMCOVALLE. Después: "sigue" para la Fase 5 (segur
 
 **Tareas y Despachos (pedido del dueño, 27-nov-2026) — PUBLICADOS (28-nov-2026), con permiso del dueño.**
 **Numerito de tareas en el menú (28-nov-2026) — PUBLICADO (28-nov-2026), con permiso del dueño.**
-**Prospectos (28-nov-2026) — listos y probados en el computador; falta el permiso para publicarlos.**
+**Prospectos (28-nov-2026) — PUBLICADOS (28-nov-2026), con permiso del dueño.**
 
-## Prospectos (28-nov-2026, pedido por el dueño) — listos, falta publicar
+## Prospectos (28-nov-2026, pedido por el dueño) — PUBLICADOS y revisados en la página
 - [x] Pedido: poder agendar a un cliente nuevo (o de una zona nueva) que no está en el CRM, creándolo con solo el
   nombre, o tener una base de "prospectos". El dueño eligió **prospecto dentro de Clientes** (no una base aparte):
   así sus citas, visitas y notas no se pierden cuando se vuelve cliente.
@@ -34,6 +34,10 @@ precio) y la autorización de IMCOVALLE. Después: "sigue" para la Fase 5 (segur
 - [x] Probado en el panel del navegador (computador y celular): el dueño creó su primer prospecto real
   ("parabrisa roto", Cartago - Norte) con cita; además se probaron con datos de prueba (ya borrados) el formulario,
   los avisos, la cita con cliente nuevo, pasar a cliente y el NIT opcional. Tipos, lint y compilación sin errores.
+- [x] Publicado en Vercel (28-nov-2026), con permiso del dueño. Revisado en la página publicada (el dueño entró en el
+  panel): menú con Prospectos; la página Prospectos muestra "parabrisa roto"; Clientes con la etiqueta "Prospecto";
+  la nueva cita trae "Cliente nuevo" y los prospectos con "(prospecto)"; sin errores en la consola. Sin sesión, las
+  páginas nuevas mandan a `/login`.
 
 ## Tareas y Despachos (27/28-nov-2026, pedido por el dueño) — PUBLICADOS y revisados en la página
 - [x] Decisiones del dueño: **Tareas del equipo** (qué hacer, fecha límite, responsable, cliente opcional y prioridad;
