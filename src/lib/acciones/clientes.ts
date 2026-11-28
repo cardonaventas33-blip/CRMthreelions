@@ -101,6 +101,16 @@ const esquemaEmpresa = z.object({
   notes: textoOpcional(2000),
 });
 
+// Un prospecto (cliente nuevo que todavía no compra) puede guardar sus datos sin NIT ni ciudad
+const nitOpcional = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/[^\d-]/g, ""))
+  .refine((v) => v === "" || (v.length >= 5 && v.length <= 20), "El NIT o la cédula debe tener entre 5 y 20 números (o déjalo vacío).")
+  .transform((v) => (v === "" ? null : v));
+
+const esquemaEmpresaProspecto = esquemaEmpresa.extend({ nit_rut: nitOpcional, city: textoOpcional(80) });
+
 function leerEmpresa(datos: FormData) {
   return {
     name: leer(datos, "name"),
@@ -137,10 +147,13 @@ export async function actualizarCliente(
   if (!(await puedeTrabajar())) return { error: SIN_PERMISO };
   const id = uuid.safeParse(leer(datos, "id"));
   if (!id.success) return { error: "Datos no válidos." };
-  const r = esquemaEmpresa.safeParse(leerEmpresa(datos));
-  if (!r.success) return { error: primerError(r.error) };
 
   const supabase = await crearClienteServidor();
+  const { data: actual } = await supabase.from("clients").select("status").eq("id", id.data).maybeSingle();
+  const esquema = actual?.status === "prospecto" ? esquemaEmpresaProspecto : esquemaEmpresa;
+  const r = esquema.safeParse(leerEmpresa(datos));
+  if (!r.success) return { error: primerError(r.error) };
+
   const { error } = await supabase.from("clients").update(r.data).eq("id", id.data);
   if (error) return { error: errorDeBase(error.code, "No se pudieron guardar los datos.") };
 
@@ -166,7 +179,7 @@ export async function marcarImportante(id: string, importante: boolean): Promise
 export async function cambiarEstadoCliente(id: string, estado: string): Promise<EstadoAccion> {
   if (!(await puedeTrabajar())) return { error: SIN_PERMISO };
   const r = z
-    .object({ id: uuid, estado: z.enum(["pendiente", "validado", "inactivo"]) })
+    .object({ id: uuid, estado: z.enum(["prospecto", "pendiente", "validado", "inactivo"]) })
     .safeParse({ id, estado });
   if (!r.success) return { error: "Datos no válidos." };
 
@@ -174,15 +187,80 @@ export async function cambiarEstadoCliente(id: string, estado: string): Promise<
   const { error } = await supabase.from("clients").update({ status: r.data.estado }).eq("id", r.data.id);
   if (error) return { error: errorDeBase(error.code, "No se pudo cambiar el estado.") };
 
-  revalidatePath("/clientes", "layout");
+  revalidatePath("/", "layout");
+  const avisos = {
+    prospecto: "Quedó como prospecto.",
+    pendiente: "Cliente marcado como pendiente.",
+    validado: "Cliente marcado como validado.",
+    inactivo: "Cliente marcado como inactivo.",
+  } as const;
+  return { ok: avisos[r.data.estado] };
+}
+
+// ---------- Prospectos (clientes nuevos que todavía no compran) ----------
+const esquemaProspecto = z.object({
+  name: textoRequerido(200, "Escribe el nombre del cliente nuevo."),
+  phone: textoOpcional(30),
+  city: textoOpcional(80),
+  address: textoOpcional(300),
+  zone: deLista(Object.keys(ZONAS), "Elige la zona de la lista."),
+});
+
+export type DatosProspecto = { name: string; phone?: string; city?: string; address?: string; zone?: string };
+export type ProspectoCreado = { id: string; nombre: string; sedes: { id: string; nombre: string }[] };
+
+async function guardarProspecto(datos: DatosProspecto): Promise<EstadoAccion & { cliente?: ProspectoCreado }> {
+  if (!(await puedeTrabajar())) return { error: SIN_PERMISO };
+  const r = esquemaProspecto.safeParse({
+    name: String(datos?.name ?? ""),
+    phone: String(datos?.phone ?? ""),
+    city: String(datos?.city ?? ""),
+    address: String(datos?.address ?? ""),
+    zone: String(datos?.zone ?? ""),
+  });
+  if (!r.success) return { error: primerError(r.error) };
+  const { zone, ...cliente } = r.data;
+  // La zona y la dirección van en la sede, y una sede necesita dirección y ciudad
+  if ((cliente.address || zone) && !(cliente.address && cliente.city)) {
+    return { error: "Para guardar la dirección o la zona, escribe también la dirección y la ciudad." };
+  }
+
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase.from("clients").insert({ ...cliente, status: "prospecto" }).select("id").single();
+  if (error || !data) return { error: errorDeBase(error?.code, "No se pudo crear el cliente nuevo.") };
+
+  const sedes: ProspectoCreado["sedes"] = [];
+  if (cliente.address && cliente.city) {
+    const { data: sede } = await supabase
+      .from("client_sites")
+      .insert({ client_id: data.id, name: "Sede principal", address: cliente.address, city: cliente.city, zone })
+      .select("id")
+      .single();
+    if (sede) sedes.push({ id: sede.id, nombre: `Sede principal · ${cliente.city}` });
+  }
+
+  revalidatePath("/", "layout");
   return {
-    ok:
-      r.data.estado === "validado"
-        ? "Cliente marcado como validado."
-        : r.data.estado === "inactivo"
-          ? "Cliente marcado como inactivo."
-          : "Cliente marcado como pendiente.",
+    ok: `Listo: ${cliente.name} quedó como prospecto.`,
+    cliente: { id: data.id, nombre: `${[cliente.name, cliente.city].filter(Boolean).join(" · ")} (prospecto)`, sedes },
   };
+}
+
+// Desde la agenda: crea el prospecto y lo devuelve para elegirlo en la cita
+export async function crearProspecto(datos: DatosProspecto) {
+  return guardarProspecto(datos);
+}
+
+// Desde la página Prospectos (formulario)
+export async function crearProspectoFormulario(_antes: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const r = await guardarProspecto({
+    name: leer(datos, "name"),
+    phone: leer(datos, "phone"),
+    city: leer(datos, "city"),
+    address: leer(datos, "address"),
+    zone: leer(datos, "zone"),
+  });
+  return r.error ? { error: r.error } : { ok: r.ok };
 }
 
 // ---------- Sedes ----------

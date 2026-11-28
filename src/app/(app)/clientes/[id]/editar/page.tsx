@@ -89,7 +89,7 @@ export default async function EditarCliente({ params, searchParams }: Props) {
 
       <div className="mt-8 flex flex-col gap-6">
         <Seccion titulo="Datos de la empresa" icono={Building2}>
-          <FormularioEmpresa cliente={cliente} />
+          <FormularioEmpresa cliente={cliente} prospecto={cliente.status === "prospecto"} />
         </Seccion>
 
         <Seccion titulo="Documentos" icono={FileText} descripcion="PDF o foto, máximo 10 MB. Solo los ve tu equipo.">

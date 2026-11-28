@@ -188,7 +188,7 @@ export async function clientesParaCita() {
   const supabase = await crearClienteServidor();
   const { data } = await supabase
     .from("clients")
-    .select("id, name, trade_name, city, sedes:client_sites(id, name, city)")
+    .select("id, name, trade_name, city, status, sedes:client_sites(id, name, city)")
     .neq("status", "inactivo")
     .order("name", { ascending: true })
     .limit(2000);
@@ -197,11 +197,12 @@ export async function clientesParaCita() {
     name: string;
     trade_name: string | null;
     city: string | null;
+    status: string;
     sedes: { id: string; name: string; city: string }[];
   };
   return ((data ?? []) as unknown as Fila[]).map((c) => ({
     id: c.id,
-    nombre: [c.trade_name || c.name, c.city].filter(Boolean).join(" · "),
+    nombre: [c.trade_name || c.name, c.city].filter(Boolean).join(" · ") + (c.status === "prospecto" ? " (prospecto)" : ""),
     sedes: c.sedes.map((s) => ({ id: s.id, nombre: `${s.name} · ${s.city}` })),
   }));
 }

@@ -9,6 +9,7 @@ import {
   Store,
   Truck,
   UserCog,
+  UserPlus,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -45,6 +46,14 @@ export const grupos: GrupoMenu[] = [
         fase: 2,
         descripcion:
           "Crea y busca clientes por nombre o NIT, con su foto, RUT y Cámara de Comercio. En la ficha de cada cliente verás sus llamadas, reuniones y pedidos.",
+        paginaPropia: true,
+      },
+      {
+        slug: "prospectos",
+        nombre: "Prospectos",
+        icono: UserPlus,
+        fase: 4,
+        descripcion: "Clientes nuevos que todavía no compran: se crean con solo el nombre, también desde la agenda.",
         paginaPropia: true,
       },
       {

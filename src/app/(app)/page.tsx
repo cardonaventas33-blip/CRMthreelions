@@ -161,6 +161,9 @@ export default async function Inicio() {
             <Link href="/clientes?estado=pendiente" className="rounded-full bg-warn-soft px-2.5 py-1 font-medium text-warn hover:underline">
               {resumen.clientes.pendiente} pendientes
             </Link>
+            <Link href="/prospectos" className="rounded-full bg-sky-500/15 px-2.5 py-1 font-medium text-sky-700 hover:underline dark:text-sky-300">
+              {resumen.clientes.prospecto} {resumen.clientes.prospecto === 1 ? "prospecto" : "prospectos"}
+            </Link>
           </div>
         </section>
       </div>

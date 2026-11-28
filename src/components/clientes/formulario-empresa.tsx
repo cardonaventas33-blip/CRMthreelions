@@ -43,7 +43,7 @@ export function SugerenciasCiudades({ ciudades }: { ciudades: readonly string[] 
   );
 }
 
-export function FormularioEmpresa({ cliente }: { cliente?: DatosEmpresa }) {
+export function FormularioEmpresa({ cliente, prospecto = false }: { cliente?: DatosEmpresa; prospecto?: boolean }) {
   const { estado, enviando, ref, alEnviar } = useFormularioAccion<EstadoAccion>(
     cliente ? actualizarCliente : crearCliente,
     {},
@@ -54,7 +54,7 @@ export function FormularioEmpresa({ cliente }: { cliente?: DatosEmpresa }) {
       {cliente && <input type="hidden" name="id" value={cliente.id} />}
       <Campo
         id="emp-razon"
-        etiqueta="Razón social *"
+        etiqueta={prospecto ? "Nombre o razón social *" : "Razón social *"}
         name="name"
         defaultValue={cliente?.name}
         maxLength={200}
@@ -63,13 +63,17 @@ export function FormularioEmpresa({ cliente }: { cliente?: DatosEmpresa }) {
       />
       <Campo
         id="emp-nit"
-        etiqueta="NIT o cédula *"
+        etiqueta={prospecto ? "NIT o cédula" : "NIT o cédula *"}
         name="nit_rut"
         defaultValue={cliente?.nit_rut ?? ""}
         inputMode="numeric"
         maxLength={25}
-        required
-        ayuda="Solo números. El dígito de verificación va con guion: 900123456-7"
+        required={!prospecto}
+        ayuda={
+          prospecto
+            ? "Opcional mientras sea prospecto. Solo números; el dígito de verificación va con guion: 900123456-7"
+            : "Solo números. El dígito de verificación va con guion: 900123456-7"
+        }
       />
       <Campo
         id="emp-comercial"
@@ -98,13 +102,13 @@ export function FormularioEmpresa({ cliente }: { cliente?: DatosEmpresa }) {
       />
       <Campo
         id="emp-ciudad"
-        etiqueta="Ciudad *"
+        etiqueta={prospecto ? "Ciudad" : "Ciudad *"}
         name="city"
         list="ciudades-sugeridas"
         defaultValue={cliente?.city ?? ""}
         maxLength={80}
         autoComplete="off"
-        required
+        required={!prospecto}
       />
       <div className="md:col-span-2">
         <Campo

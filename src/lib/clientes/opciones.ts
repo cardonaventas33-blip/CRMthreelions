@@ -16,13 +16,19 @@ export function nombrePlazo(dias: number) {
   return PLAZOS.find((p) => p.dias === dias)?.nombre ?? `${dias} días`;
 }
 
+// "prospecto": cliente nuevo que todavía no compra (se crea con solo el nombre, por ejemplo desde la agenda)
 export const ESTADOS_CLIENTE = {
+  prospecto: "Prospecto",
   pendiente: "Pendiente",
   validado: "Validado",
   inactivo: "Inactivo",
 } as const;
 
 export type EstadoCliente = keyof typeof ESTADOS_CLIENTE;
+
+export function esEstadoCliente(valor: unknown): valor is EstadoCliente {
+  return typeof valor === "string" && valor in ESTADOS_CLIENTE;
+}
 
 export const TIPOS_NEGOCIO = [
   "Serviteca",

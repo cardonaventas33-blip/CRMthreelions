@@ -49,10 +49,21 @@ export function ValidacionCliente({
         ))}
       </ul>
 
+      {estado === "prospecto" && (
+        <p className="rounded-xl bg-mist px-3 py-2 text-sm">
+          Es un <strong className="font-semibold">prospecto</strong>: cliente nuevo que todavía no compra. Pasa solo a cliente
+          cuando se envía su primer pedido, o puedes pasarlo tú.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {estado !== "validado" && (
           <button type="button" disabled={pendiente} onClick={() => cambiar("validado")} className={`${claseBoton} bg-brand text-on-brand hover:bg-brand-dark`}>
             Marcar como validado
+          </button>
+        )}
+        {estado === "prospecto" && (
+          <button type="button" disabled={pendiente} onClick={() => cambiar("pendiente")} className={`${claseBoton} border border-line hover:bg-mist`}>
+            Pasar a cliente (pendiente)
           </button>
         )}
         {estado === "validado" && (

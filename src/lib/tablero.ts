@@ -69,7 +69,7 @@ export async function obtenerResumen(): Promise<ResumenTablero> {
     ventas: vacio(),
     unidades: vacio(),
     categorias: { llantas: vacio(), baterias: vacio(), plumillas: vacio(), otros: vacio() },
-    clientes: { total: 0, pendiente: 0, validado: 0, inactivo: 0 },
+    clientes: { total: 0, prospecto: 0, pendiente: 0, validado: 0, inactivo: 0 },
     ultimosClientes: (ultimos.data ?? []) as ResumenTablero["ultimosClientes"],
   };
 

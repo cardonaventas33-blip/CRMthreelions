@@ -11,6 +11,29 @@ precio) y la autorización de IMCOVALLE. Después: "sigue" para la Fase 5 (segur
 
 **Tareas y Despachos (pedido del dueño, 27-nov-2026) — PUBLICADOS (28-nov-2026), con permiso del dueño.**
 **Numerito de tareas en el menú (28-nov-2026) — PUBLICADO (28-nov-2026), con permiso del dueño.**
+**Prospectos (28-nov-2026) — listos y probados en el computador; falta el permiso para publicarlos.**
+
+## Prospectos (28-nov-2026, pedido por el dueño) — listos, falta publicar
+- [x] Pedido: poder agendar a un cliente nuevo (o de una zona nueva) que no está en el CRM, creándolo con solo el
+  nombre, o tener una base de "prospectos". El dueño eligió **prospecto dentro de Clientes** (no una base aparte):
+  así sus citas, visitas y notas no se pierden cuando se vuelve cliente.
+- [x] Migración `20261128010000_prospectos.sql` (aplicada): nuevo estado de cliente `prospecto` (antes de
+  "pendiente") y regla en la base: cuando se envía el primer pedido de un prospecto, pasa solo a cliente "pendiente".
+  6 de 6 pruebas OK (lo crea un vendedor, sede con zona, pasa a pendiente al enviar, un validado no cambia, reenviar
+  no cambia nada y la función no se puede llamar suelta).
+- [x] Agenda (nueva cita y editar cita): botón **"Cliente nuevo (no está en el CRM)"**: nombre obligatorio; celular,
+  ciudad, dirección y zona opcionales (si hay dirección y ciudad se crea su "Sede principal" con la zona).
+  "Crear y elegir" lo deja elegido en la cita. Enter crea el cliente (no la cita) y si se escribió un cliente nuevo
+  sin crearlo, avisa antes de guardar la cita. En la lista de clientes de la cita, los prospectos dicen "(prospecto)".
+- [x] Menú: **Prospectos** debajo de Clientes (`/prospectos`): formulario rápido y tarjetas con lugar (CIUDAD - ZONA),
+  dirección, próxima visita (o la última cita), última visita registrada, quién lo creó, y botones Agendar visita,
+  Llamar, WhatsApp y Completar datos.
+- [x] Clientes: etiqueta y filtro "Prospecto". En "Completar datos" (actualizar información) un prospecto se guarda
+  sin NIT ni ciudad, y tiene el botón **"Pasar a cliente (pendiente)"**. Inicio: "N prospectos" en la tarjeta de
+  Clientes.
+- [x] Probado en el panel del navegador (computador y celular): el dueño creó su primer prospecto real
+  ("parabrisa roto", Cartago - Norte) con cita; además se probaron con datos de prueba (ya borrados) el formulario,
+  los avisos, la cita con cliente nuevo, pasar a cliente y el NIT opcional. Tipos, lint y compilación sin errores.
 
 ## Tareas y Despachos (27/28-nov-2026, pedido por el dueño) — PUBLICADOS y revisados en la página
 - [x] Decisiones del dueño: **Tareas del equipo** (qué hacer, fecha límite, responsable, cliente opcional y prioridad;
@@ -262,6 +285,9 @@ El dueño entró con su usuario administrador en la página publicada (https://c
 - **Despachos (28-nov):** un pedido se completa solo al marcarlo entregado en Despachos (o en la sección Despacho del
   pedido). Lo despacha y lo entrega su vendedor o un admin. Fecha de despacho o entrega: si es hoy, la hora de ese
   momento; si fue otro día, ese día al mediodía (no se aceptan fechas futuras).
+- **Prospectos (28-nov):** son clientes con estado "prospecto" (misma tabla de clientes). Se crean con solo el
+  nombre; pasan a "pendiente" solos al enviarse su primer pedido, o a mano con "Pasar a cliente". Mientras son
+  prospectos, el NIT y la ciudad son opcionales.
 - **Tareas (28-nov):** cada vendedor se asigna las suyas; el admin puede asignarlas a cualquiera. El admin ve por
   defecto las del equipo y cada vendedor las suyas (los dos pueden cambiar la vista).
 - Carpeta del proyecto: `Documentos\Proyectos\crm-three-lions`. Repositorio: `CRMthreelions` (cuenta cardonaventas33-blip). Rama: `main`.

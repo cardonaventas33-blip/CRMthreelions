@@ -1,5 +1,5 @@
 import "server-only";
-import { DIAS_PLAZO, type EstadoCliente, type TipoInteraccion } from "@/lib/clientes/opciones";
+import { DIAS_PLAZO, esEstadoCliente, type EstadoCliente, type TipoInteraccion } from "@/lib/clientes/opciones";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
 export type ClienteFila = {
@@ -42,9 +42,7 @@ export async function listarClientes(filtros: Filtros) {
   if (filtros.plazo && DIAS_PLAZO.includes(Number(filtros.plazo))) {
     consulta = consulta.eq("payment_term_days", Number(filtros.plazo));
   }
-  if (filtros.estado && ["pendiente", "validado", "inactivo"].includes(filtros.estado)) {
-    consulta = consulta.eq("status", filtros.estado);
-  }
+  if (esEstadoCliente(filtros.estado)) consulta = consulta.eq("status", filtros.estado);
 
   const [{ data, count, error }, ciudades, totalGeneral] = await Promise.all([
     consulta,

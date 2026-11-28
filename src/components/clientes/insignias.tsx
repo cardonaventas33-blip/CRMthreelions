@@ -1,6 +1,7 @@
 import { DOCUMENTOS, ESTADOS_CLIENTE, type EstadoCliente } from "@/lib/clientes/opciones";
 
 const COLOR_ESTADO: Record<EstadoCliente, string> = {
+  prospecto: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
   pendiente: "bg-warn-soft text-warn",
   validado: "bg-ok-soft text-ok",
   inactivo: "bg-mist text-ink-soft",
