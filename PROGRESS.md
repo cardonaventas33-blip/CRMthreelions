@@ -13,6 +13,13 @@ precio) y la autorización de IMCOVALLE. Después: "sigue" para la Fase 5 (segur
 **Numerito de tareas en el menú (28-nov-2026) — PUBLICADO (28-nov-2026), con permiso del dueño.**
 **Prospectos (28-nov-2026) — PUBLICADOS (28-nov-2026), con permiso del dueño.**
 **Agenda: vista Día y "Todo el equipo" solo para el admin (28-nov-2026) — PUBLICADA (28-nov-2026), con permiso del dueño.**
+**Grupo "Gestiones" en el menú (28-nov-2026) — listo; falta el permiso para publicarlo.**
+
+## Menú: grupo "Gestiones" (28-nov-2026, pedido por el dueño)
+- [x] El dueño pidió "crear gestiones, agregar catálogo + despacho" y eligió un **grupo nuevo en el menú**: ahora el menú
+  queda Inicio · **Comercial** (Clientes, Prospectos, Agenda, Pedidos, Tareas) · **Gestiones** (Catálogo, Despachos) ·
+  **Administración** (Usuarios, Configuración; solo el admin). Las direcciones no cambian (/catalogo, /despachos).
+- [x] Probado en el computador (menú y página activa). Tipos, lint y compilación sin errores. **Falta publicar.**
 
 ## Agenda: vista Día y "Todo el equipo" solo para el administrador (28-nov-2026, pedido por el dueño)
 - [x] Pedido: quitar "Mis citas" y poner "Día"; "Todo el equipo" solo para el administrador; el vendedor ve solo
@@ -368,7 +375,9 @@ Cada medida es un producto distinto (cada pulgada del rango, 59 en total):
   (`scripts\guardar-claves.ps1`, `scripts\crear-admin.ps1`). El portapapeles a veces queda bloqueado en Windows.
 - Antes de `npm run build` hay que detener el servidor de desarrollo (ambos usan `.next`). Después de compilar,
   el servidor de desarrollo a veces se cierra con "EINVAL … readlink" (OneDrive y la carpeta `.next`):
-  basta con arrancarlo otra vez.
+  basta con arrancarlo otra vez. Si es `npm run build` el que falla con "EINVAL … readlink" en `.next\static\development`
+  (y repetir no sirve), se borra esa carpeta generada con `cmd /c "rmdir /s /q .next\static\development"` y se compila
+  otra vez (la crea sola el servidor de desarrollo; no tiene datos del dueño).
 - Programas con la clave secreta (leen `.env.local` sin mostrarla): `scripts/cargar-plumillas.mjs` y
   `scripts/imcovalle.mjs`. Ambos se pueden correr varias veces sin repetir productos; `--simular` no cambia nada.
 - Búsqueda: la columna `products.search` se calcula sola (nombre + código + línea + medida + marca, sin tildes).

@@ -11,6 +11,7 @@ import {
   UserCog,
   UserPlus,
   Users,
+  Warehouse,
   type LucideIcon,
 } from "lucide-react";
 
@@ -75,20 +76,27 @@ export const grupos: GrupoMenu[] = [
         paginaPropia: true,
       },
       {
+        slug: "tareas",
+        nombre: "Tareas",
+        icono: ListTodo,
+        fase: 4,
+        descripcion: "Pendientes del equipo con fecha límite, responsable, cliente y prioridad.",
+        paginaPropia: true,
+      },
+    ],
+  },
+  {
+    // Grupo pedido por el dueño (28-nov-2026): el catálogo y los despachos
+    titulo: "Gestiones",
+    icono: Warehouse,
+    secciones: [
+      {
         slug: "catalogo",
         nombre: "Catálogo",
         icono: Package,
         fase: 3,
         descripcion:
           "Tus plumillas, llantas y baterías con foto, código (SKU), precio y stock.",
-        paginaPropia: true,
-      },
-      {
-        slug: "tareas",
-        nombre: "Tareas",
-        icono: ListTodo,
-        fase: 4,
-        descripcion: "Pendientes del equipo con fecha límite, responsable, cliente y prioridad.",
         paginaPropia: true,
       },
       {
