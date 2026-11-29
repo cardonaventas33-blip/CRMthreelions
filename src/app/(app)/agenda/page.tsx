@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Plus, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Plus, Search, UsersRound } from "lucide-react";
 import { NoProgramados, type ClienteSinProgramar } from "@/components/agenda/no-programados";
-import { AgendaRuta } from "@/components/calendario";
+import { AgendaDia, AgendaRuta } from "@/components/calendario";
 import { estadoCompra } from "@/lib/agenda/compras";
 import { clientesSinProgramar, datosDeRuta, listarCitas, type Cita } from "@/lib/agenda/datos";
 import {
   conMayuscula,
+  diaSemana,
   esFecha,
   hoyColombia,
   instanteColombia,
@@ -26,21 +27,29 @@ export const metadata: Metadata = { title: "Agenda" };
 
 type Props = { searchParams: Promise<{ dia?: string; vista?: string; ver?: string; q?: string }> };
 
+type Vista = "mes" | "semana" | "dia";
+
+// Un día antes o después, saltando el domingo (la agenda va de lunes a sábado)
+function diaHabil(fecha: string, paso: 1 | -1) {
+  const otro = sumarDias(fecha, paso);
+  return diaSemana(otro) === 0 ? sumarDias(otro, paso) : otro;
+}
+
 export default async function Agenda({ searchParams }: Props) {
   const p = await searchParams;
   const yo = await obtenerUsuarioActual();
   const esAdmin = yo?.rol === "admin";
   const hoy = hoyColombia();
   const dia = sinDomingo(esFecha(p.dia) ? p.dia : hoy);
-  const vista = p.vista === "semana" ? "semana" : "mes";
-  // El administrador ve al equipo; cada vendedor, sus citas (los dos pueden cambiarlo)
-  const verEquipo = p.ver === "equipo" || (p.ver !== "mias" && esAdmin);
+  const vista: Vista = p.vista === "semana" || p.vista === "dia" ? p.vista : "mes";
+  // Cada vendedor ve solo sus citas. El administrador ve las de todo el equipo (puede quitarlo y ver solo las suyas)
+  const verEquipo = esAdmin && p.ver !== "mias";
   const busqueda = (p.q ?? "").slice(0, 80);
   const ahora = Date.now();
 
   const lunes = lunesDe(dia);
   const semanas = vista === "mes" ? semanasDelMes(dia) : [Array.from({ length: 6 }, (_, i) => sumarDias(lunes, i))];
-  const dias = semanas.flat();
+  const dias = vista === "dia" ? [dia] : semanas.flat();
   const inicioMes = primerDiaDelMes(dia);
 
   const [{ citas, error }, sinProgramar] = await Promise.all([
@@ -84,32 +93,41 @@ export default async function Agenda({ searchParams }: Props) {
     }))
     .sort((a, b) => prioridad(b) - prioridad(a) || Number(b.importante) - Number(a.importante) || a.nombre.localeCompare(b.nombre, "es"));
 
-  const enlace = (cambios: { dia?: string; vista?: string; ver?: string; q?: string }) => {
+  const enlace = (cambios: { dia?: string; vista?: Vista; ver?: string; q?: string }) => {
     const q = new URLSearchParams({ dia: cambios.dia ?? dia });
-    if ((cambios.vista ?? vista) === "semana") q.set("vista", "semana");
-    q.set("ver", cambios.ver ?? (verEquipo ? "equipo" : "mias"));
+    const otraVista = cambios.vista ?? vista;
+    if (otraVista !== "mes") q.set("vista", otraVista);
+    // Solo el administrador elige entre todo el equipo o solo sus citas
+    if (esAdmin) q.set("ver", cambios.ver ?? (verEquipo ? "equipo" : "mias"));
     const texto = cambios.q ?? busqueda;
     if (texto) q.set("q", texto);
     return `/agenda?${q}`;
   };
+  // El número de cada día (en Mes y Semana) lleva a ese día en la vista "Día"
+  const enlaceDia = `/agenda?vista=dia${esAdmin ? `&ver=${verEquipo ? "equipo" : "mias"}` : ""}&dia=`;
   const chip = (activo: boolean) =>
     `inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium ${activo ? "bg-paper text-ink shadow-sm dark:bg-line" : "text-ink-soft hover:text-ink"}`;
   const botonGris = "inline-flex h-11 items-center gap-1.5 rounded-xl bg-mist px-4 text-sm font-semibold hover:bg-line";
 
   const mesTexto = conMayuscula(textoFecha(inicioMes, { month: "long", year: "numeric" }));
-  const anterior = vista === "mes" ? sinDomingo(primerDiaDelMes(dia, -1)) : sumarDias(lunes, -7);
-  const siguiente = vista === "mes" ? sinDomingo(primerDiaDelMes(dia, 1)) : sumarDias(lunes, 7);
+  const anterior =
+    vista === "mes" ? sinDomingo(primerDiaDelMes(dia, -1)) : vista === "semana" ? sumarDias(lunes, -7) : diaHabil(dia, -1);
+  const siguiente =
+    vista === "mes" ? sinDomingo(primerDiaDelMes(dia, 1)) : vista === "semana" ? sumarDias(lunes, 7) : diaHabil(dia, 1);
   const subtitulo =
     vista === "mes"
       ? mesTexto
-      : `Semana del ${textoFecha(lunes, { day: "numeric", month: "short" })} al ${textoFecha(sumarDias(lunes, 5), { day: "numeric", month: "short", year: "numeric" })}`;
+      : vista === "semana"
+        ? `Semana del ${textoFecha(lunes, { day: "numeric", month: "short" })} al ${textoFecha(sumarDias(lunes, 5), { day: "numeric", month: "short", year: "numeric" })}`
+        : conMayuscula(textoFecha(dia, { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+  const titulo = vista === "mes" ? "Agenda del mes" : vista === "semana" ? "Agenda de la semana" : "Agenda del día";
 
   return (
     <div className="mx-auto max-w-[96rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {/* Encabezado como la referencia del dueño */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-4 sm:p-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{vista === "mes" ? "Agenda del mes" : "Agenda de la semana"}</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{titulo}</h1>
           <p className="mt-1 text-ink-soft">{subtitulo}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -147,8 +165,8 @@ export default async function Agenda({ searchParams }: Props) {
         </ul>
         <form role="search" action="/agenda" className="relative w-full sm:w-72">
           <input type="hidden" name="dia" value={dia} />
-          {vista === "semana" && <input type="hidden" name="vista" value="semana" />}
-          <input type="hidden" name="ver" value={verEquipo ? "equipo" : "mias"} />
+          {vista !== "mes" && <input type="hidden" name="vista" value={vista} />}
+          {esAdmin && <input type="hidden" name="ver" value={verEquipo ? "equipo" : "mias"} />}
           <label htmlFor="agenda-q" className="sr-only">Buscar cliente</label>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
           <input
@@ -170,15 +188,25 @@ export default async function Agenda({ searchParams }: Props) {
           <Link href={enlace({ vista: "semana" })} scroll={false} className={chip(vista === "semana")} aria-current={vista === "semana" ? "page" : undefined}>
             Semana
           </Link>
-        </nav>
-        <nav aria-label="De quién son las citas" className="inline-flex gap-1 rounded-xl bg-mist p-1">
-          <Link href={enlace({ ver: "mias" })} scroll={false} className={chip(!verEquipo)} aria-current={!verEquipo ? "page" : undefined}>
-            Mis citas
+          <Link href={enlace({ vista: "dia" })} scroll={false} className={chip(vista === "dia")} aria-current={vista === "dia" ? "page" : undefined}>
+            Día
           </Link>
-          <Link href={enlace({ ver: "equipo" })} scroll={false} className={chip(verEquipo)} aria-current={verEquipo ? "page" : undefined}>
+        </nav>
+        {/* Solo el administrador: ver las citas de todo el equipo (si lo quita, ve solo las suyas) */}
+        {esAdmin && (
+          <Link
+            href={enlace({ ver: verEquipo ? "mias" : "equipo" })}
+            scroll={false}
+            title={verEquipo ? "Tócalo para ver solo tus citas" : "Tócalo para ver las citas de todo el equipo"}
+            aria-label={verEquipo ? "Todo el equipo (activado). Tócalo para ver solo tus citas" : "Todo el equipo (apagado). Tócalo para ver las citas de todo el equipo"}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-medium ${
+              verEquipo ? "border-brand/40 bg-brand-soft text-brand" : "border-line text-ink-soft hover:bg-mist hover:text-ink"
+            }`}
+          >
+            {verEquipo ? <Check className="size-4" aria-hidden /> : <UsersRound className="size-4" aria-hidden />}
             Todo el equipo
           </Link>
-        </nav>
+        )}
         {busqueda && (
           <p className="text-sm text-ink-soft">
             {filtradas.length} {filtradas.length === 1 ? "visita" : "visitas"} con &quot;{busqueda}&quot; ·{" "}
@@ -190,7 +218,11 @@ export default async function Agenda({ searchParams }: Props) {
       {error && <p className="mt-4 text-sm text-brand">{error}</p>}
 
       <div className="mt-4">
-        <AgendaRuta semanas={semanas} mes={dia.slice(0, 7)} hoy={hoy} visitas={visitas} />
+        {vista === "dia" ? (
+          <AgendaDia dia={dia} hoy={hoy} visitas={visitas} conResponsable={verEquipo} />
+        ) : (
+          <AgendaRuta semanas={semanas} mes={dia.slice(0, 7)} hoy={hoy} visitas={visitas} enlaceDia={enlaceDia} />
+        )}
       </div>
     </div>
   );

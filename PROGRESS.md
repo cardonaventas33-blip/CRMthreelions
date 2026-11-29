@@ -12,6 +12,22 @@ precio) y la autorización de IMCOVALLE. Después: "sigue" para la Fase 5 (segur
 **Tareas y Despachos (pedido del dueño, 27-nov-2026) — PUBLICADOS (28-nov-2026), con permiso del dueño.**
 **Numerito de tareas en el menú (28-nov-2026) — PUBLICADO (28-nov-2026), con permiso del dueño.**
 **Prospectos (28-nov-2026) — PUBLICADOS (28-nov-2026), con permiso del dueño.**
+**Agenda: vista Día y "Todo el equipo" solo para el admin (28-nov-2026) — lista; falta el permiso para publicarla.**
+
+## Agenda: vista Día y "Todo el equipo" solo para el administrador (28-nov-2026, pedido por el dueño)
+- [x] Pedido: quitar "Mis citas" y poner "Día"; "Todo el equipo" solo para el administrador; el vendedor ve solo
+  Mes, Semana y Día (con sus citas).
+- [x] Vistas: **Mes | Semana | Día**. La vista **Día** ("Agenda del día") muestra las visitas en orden de hora, en
+  tarjetas grandes con tipo, sede, CIUDAD - ZONA, dirección, potencial, ⭐, 🟢 y la barra de compra; arriba cuántas
+  visitas hay, cuántas se hicieron y el "Total día"; abajo "Agendar visita este día". Anterior / Siguiente saltan el
+  domingo. Tocar una visita abre los mismos detalles (Reprogramar, Iniciar visita…).
+- [x] En Mes y Semana, el número de cada día lleva a ese día en la vista Día.
+- [x] **"Todo el equipo"** es un botón solo para el administrador (prendido por defecto; si lo apaga ve solo sus citas
+  y en la vista Día se ve quién va a cada visita). Los vendedores ya no tienen esa opción: siempre ven solo sus citas
+  (aunque escriban `ver=equipo` en la dirección).
+- [x] Probado en computador y celular (vista Día, botón del equipo, enlaces de los días, sin desbordes). Tipos, lint y
+  compilación sin errores. Visto en uso real: al enviarse el pedido #8 de "parabrisa roto", pasó solo de prospecto a
+  cliente pendiente. **Falta publicar.**
 
 ## Prospectos (28-nov-2026, pedido por el dueño) — PUBLICADOS y revisados en la página
 - [x] Pedido: poder agendar a un cliente nuevo (o de una zona nueva) que no está en el CRM, creándolo con solo el

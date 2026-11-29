@@ -72,6 +72,7 @@ function Dia({
   esHoy,
   visitas,
   alAbrir,
+  enlaceDia,
 }: {
   dia: string;
   posicion: number;
@@ -79,8 +80,17 @@ function Dia({
   esHoy: boolean;
   visitas: VisitaRuta[];
   alAbrir: (v: VisitaRuta) => void;
+  /** Dirección de la vista "Día" sin la fecha (se le agrega al final) */
+  enlaceDia?: string;
 }) {
   const total = visitas.filter((v) => !v.cancelada).reduce((suma, v) => suma + (v.potencial ?? 0), 0);
+  const numero = (
+    <>
+      <span className="font-normal text-ink-soft lg:hidden">{CORTOS[posicion]} </span>
+      {Number(dia.slice(8))}
+      {esHoy && <span className="ml-1.5 text-xs font-semibold text-brand">Hoy</span>}
+    </>
+  );
   return (
     <section
       aria-label={`${DIAS[posicion]} ${Number(dia.slice(8))}`}
@@ -89,11 +99,18 @@ function Dia({
       } ${delMes ? "" : "opacity-55"}`}
     >
       <div className="flex items-baseline justify-between gap-2 px-1">
-        <p className="text-sm font-semibold tabular-nums">
-          <span className="font-normal text-ink-soft lg:hidden">{CORTOS[posicion]} </span>
-          {Number(dia.slice(8))}
-          {esHoy && <span className="ml-1.5 text-xs font-semibold text-brand">Hoy</span>}
-        </p>
+        {/* Tocar el número abre ese día en la vista "Día" */}
+        {enlaceDia ? (
+          <Link
+            href={`${enlaceDia}${dia}`}
+            title="Ver este día"
+            className="-mx-1 inline-flex min-h-8 items-center rounded-lg px-1 text-sm font-semibold tabular-nums hover:bg-mist hover:text-brand"
+          >
+            {numero}
+          </Link>
+        ) : (
+          <p className="text-sm font-semibold tabular-nums">{numero}</p>
+        )}
         {total > 0 && <p className="text-[11px] text-ink-soft tabular-nums">Total día: {pesos(total)}</p>}
       </div>
       {visitas.map((v) => (
@@ -285,11 +302,14 @@ export function AgendaRuta({
   mes,
   hoy,
   visitas,
+  enlaceDia,
 }: {
   semanas: string[][];
   mes: string;
   hoy: string;
   visitas: VisitaRuta[];
+  /** Dirección de la vista "Día" sin la fecha: el número de cada día lleva ahí */
+  enlaceDia?: string;
 }) {
   const [abierta, setAbierta] = useState<VisitaRuta | null>(null);
   const porDia = useMemo(() => {
@@ -324,11 +344,96 @@ export function AgendaRuta({
                 esHoy={dia === hoy}
                 visitas={porDia.get(dia) ?? []}
                 alAbrir={setAbierta}
+                enlaceDia={enlaceDia}
               />
             ))}
           </div>
         ))}
       </div>
+      <DetalleVisita visita={abierta} alCerrar={() => setAbierta(null)} />
+    </div>
+  );
+}
+
+// Una visita en la vista "Día": más grande, con hora, dirección y potencial
+function FilaVisitaDia({ visita, conResponsable, alAbrir }: { visita: VisitaRuta; conResponsable: boolean; alAbrir: () => void }) {
+  const tipo = TIPOS_CITA[visita.tipo];
+  return (
+    <button
+      type="button"
+      onClick={alAbrir}
+      className={`flex w-full items-stretch gap-3 rounded-xl border border-l-4 border-line ${tipo.borde} bg-paper p-3 text-left transition-colors hover:bg-mist ${
+        visita.cancelada ? "opacity-60" : ""
+      }`}
+    >
+      <span className="w-[4.5rem] shrink-0 text-sm font-semibold tabular-nums sm:w-24 sm:text-base">{visita.hora}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className={`flex flex-wrap items-center gap-1.5 font-bold break-words uppercase ${visita.cancelada ? "line-through" : ""}`}>
+          {visita.cliente?.nombre ?? visita.titulo}
+          {visita.cliente?.importante && <Star className="size-4 shrink-0 fill-amber-400 text-amber-500" aria-label="Cliente importante" />}
+          {visita.hecha && <span className="size-3 shrink-0 rounded-full bg-ok" role="img" aria-label="Visita hecha" />}
+        </span>
+        <span className="text-xs text-ink-soft">
+          {tipo.nombre}
+          {visita.sede ? ` · ${visita.sede}` : ""}
+          {conResponsable ? ` · ${visita.responsable}` : ""}
+        </span>
+        {visita.lugar && <span className="text-xs font-semibold text-brand">{visita.lugar}</span>}
+        {visita.direccion && <span className="text-sm break-words text-ink-soft">{visita.direccion}</span>}
+        {visita.potencial !== null && <span className="text-xs text-ink-soft tabular-nums">Potencial: {pesos(visita.potencial)}</span>}
+        {visita.cancelada && <span className="text-xs font-semibold text-ink-soft">Cancelada</span>}
+        <BarraCompra compra={visita.compra} />
+      </span>
+      <ChevronRight className="size-5 shrink-0 self-center text-ink-soft" aria-hidden />
+    </button>
+  );
+}
+
+// Agenda de un solo día: las visitas en orden de hora (para salir a la ruta)
+export function AgendaDia({
+  dia,
+  hoy,
+  visitas,
+  conResponsable = false,
+}: {
+  dia: string;
+  hoy: string;
+  visitas: VisitaRuta[];
+  /** Con "Todo el equipo": muestra quién va a cada visita */
+  conResponsable?: boolean;
+}) {
+  const [abierta, setAbierta] = useState<VisitaRuta | null>(null);
+  const activas = visitas.filter((v) => !v.cancelada);
+  const hechas = activas.filter((v) => v.hecha).length;
+  const total = activas.reduce((suma, v) => suma + (v.potencial ?? 0), 0);
+
+  return (
+    <div className={`rounded-2xl border p-3 sm:p-4 ${dia === hoy ? "border-brand/50 bg-brand-soft/30" : "border-line"}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 px-1 pb-3">
+        <p className="text-sm text-ink-soft">
+          {activas.length} {activas.length === 1 ? "visita" : "visitas"}
+          {hechas > 0 ? ` · ${hechas} ${hechas === 1 ? "hecha" : "hechas"}` : ""}
+        </p>
+        {total > 0 && <p className="text-sm font-semibold tabular-nums">Total día: {pesos(total)}</p>}
+      </div>
+      {visitas.length === 0 ? (
+        <p className="rounded-xl bg-mist px-4 py-6 text-center text-ink-soft">No hay visitas este día.</p>
+      ) : (
+        <ol className="flex flex-col gap-2">
+          {visitas.map((v) => (
+            <li key={v.id}>
+              <FilaVisitaDia visita={v} conResponsable={conResponsable} alAbrir={() => setAbierta(v)} />
+            </li>
+          ))}
+        </ol>
+      )}
+      <Link
+        href={`/agenda/nueva?dia=${dia}`}
+        className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-brand hover:bg-brand-soft"
+      >
+        <Plus className="size-4" aria-hidden />
+        Agendar visita este día
+      </Link>
       <DetalleVisita visita={abierta} alCerrar={() => setAbierta(null)} />
     </div>
   );
