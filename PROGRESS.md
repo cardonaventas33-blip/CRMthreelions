@@ -12,7 +12,7 @@ precio) y la autorización de IMCOVALLE. Después: "sigue" para la Fase 5 (segur
 **Tareas y Despachos (pedido del dueño, 27-nov-2026) — PUBLICADOS (28-nov-2026), con permiso del dueño.**
 **Numerito de tareas en el menú (28-nov-2026) — PUBLICADO (28-nov-2026), con permiso del dueño.**
 **Prospectos (28-nov-2026) — PUBLICADOS (28-nov-2026), con permiso del dueño.**
-**Agenda: vista Día y "Todo el equipo" solo para el admin (28-nov-2026) — lista; falta el permiso para publicarla.**
+**Agenda: vista Día y "Todo el equipo" solo para el admin (28-nov-2026) — PUBLICADA (28-nov-2026), con permiso del dueño.**
 
 ## Agenda: vista Día y "Todo el equipo" solo para el administrador (28-nov-2026, pedido por el dueño)
 - [x] Pedido: quitar "Mis citas" y poner "Día"; "Todo el equipo" solo para el administrador; el vendedor ve solo
@@ -27,7 +27,10 @@ precio) y la autorización de IMCOVALLE. Después: "sigue" para la Fase 5 (segur
   (aunque escriban `ver=equipo` en la dirección).
 - [x] Probado en computador y celular (vista Día, botón del equipo, enlaces de los días, sin desbordes). Tipos, lint y
   compilación sin errores. Visto en uso real: al enviarse el pedido #8 de "parabrisa roto", pasó solo de prospecto a
-  cliente pendiente. **Falta publicar.**
+  cliente pendiente.
+- [x] Publicada en Vercel (28-nov-2026), con permiso del dueño. En la página publicada se revisó que la versión nueva
+  está en línea y que la agenda pide sesión; por dentro no se pudo ver porque la sesión del panel de Claude se había
+  cerrado (se probó completa en el computador, con la misma base de datos).
 
 ## Prospectos (28-nov-2026, pedido por el dueño) — PUBLICADOS y revisados en la página
 - [x] Pedido: poder agendar a un cliente nuevo (o de una zona nueva) que no está en el CRM, creándolo con solo el
