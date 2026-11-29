@@ -13,13 +13,15 @@ precio) y la autorización de IMCOVALLE. Después: "sigue" para la Fase 5 (segur
 **Numerito de tareas en el menú (28-nov-2026) — PUBLICADO (28-nov-2026), con permiso del dueño.**
 **Prospectos (28-nov-2026) — PUBLICADOS (28-nov-2026), con permiso del dueño.**
 **Agenda: vista Día y "Todo el equipo" solo para el admin (28-nov-2026) — PUBLICADA (28-nov-2026), con permiso del dueño.**
-**Grupo "Gestiones" en el menú (28-nov-2026) — listo; falta el permiso para publicarlo.**
+**Grupo "Gestiones" en el menú (28-nov-2026) — PUBLICADO (28-nov-2026), con permiso del dueño.**
 
 ## Menú: grupo "Gestiones" (28-nov-2026, pedido por el dueño)
 - [x] El dueño pidió "crear gestiones, agregar catálogo + despacho" y eligió un **grupo nuevo en el menú**: ahora el menú
   queda Inicio · **Comercial** (Clientes, Prospectos, Agenda, Pedidos, Tareas) · **Gestiones** (Catálogo, Despachos) ·
   **Administración** (Usuarios, Configuración; solo el admin). Las direcciones no cambian (/catalogo, /despachos).
-- [x] Probado en el computador (menú y página activa). Tipos, lint y compilación sin errores. **Falta publicar.**
+- [x] Probado en el computador (menú y página activa). Tipos, lint y compilación sin errores.
+- [x] Publicado en Vercel (28-nov-2026), con permiso del dueño: la versión nueva quedó en línea (el panel de Claude no
+  tenía sesión en la página publicada para mirar el menú por dentro).
 
 ## Agenda: vista Día y "Todo el equipo" solo para el administrador (28-nov-2026, pedido por el dueño)
 - [x] Pedido: quitar "Mis citas" y poner "Día"; "Todo el equipo" solo para el administrador; el vendedor ve solo
