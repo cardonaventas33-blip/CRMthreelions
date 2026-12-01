@@ -349,6 +349,11 @@ Cada medida es un producto distinto (cada pulgada del rango, 59 en total):
 | Plumilla Aerodinámica (De Lujo) | 14" a 26" | `plumilla-aerodinamica-de-lujo.jpg` |
 | Plumilla Siliconada | 14" a 26" | `plumilla-siliconada.jpg` |
 
+**30-nov-2026: el dueño pidió quitar las imágenes de las plumillas.** Se les quitó la foto a las 59 (en el catálogo
+salen con el ícono gris de "sin foto"). Los 5 archivos **no se borraron**: siguen en el almacén `productos/lineas/`
+(los nombres de la tabla de arriba) y en la carpeta `fotos-catalogo/` del computador. Para volver a ponerlas: en
+Catálogo, editar una plumilla de la línea → subir la foto → "Usar en toda la línea" (o pedírselo a Claude).
+
 ## Notas técnicas
 - Supabase: proyecto `ucqieorrhxxysrckpsrn` (región us-west-2, Postgres 17). Las tablas nuevas NO reciben permisos
   automáticos: cada migración debe dar los GRANT necesarios.
