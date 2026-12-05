@@ -2,7 +2,9 @@
 
 > Si en otra sesión escribes "continúa", Claude lee este archivo y `docs/PLANO.md` y sigue desde aquí.
 
-## Cartera en la ficha del cliente y abonos "Reportar pago" (4-dic-2026, pedido del dueño) — listos; falta publicar
+## Cartera en la ficha del cliente y abonos "Reportar pago" (4-dic-2026, pedido del dueño) — PUBLICADOS (4-dic-2026), con permiso del dueño
+- [x] Publicado en Vercel: la versión nueva quedó en línea y `/cartera` y `/pedidos/nuevo` piden sesión. Por dentro no se
+  pudo ver (el panel de Claude no tenía sesión en la página publicada); se probó completo en el computador.
 - [x] El dueño mandó capturas de Rexion (pestaña "Cartera" con "Estado de cuenta" y la ventana "Reportar pago" con
   banco, monto, comprobante y comentario) y pidió: "cuando entre en un cliente (ej. Pedro Pérez), al lado de Pedidos" y
   que la cartera aparezca al hacer el pedido. No eligió entre las opciones de pagos; se hizo la recomendada: **abonos
@@ -25,7 +27,7 @@
   Recordar por WhatsApp y "Pagos reportados hace poco" (con comprobante y Anular).
 - [x] Probado en computador y celular con el cliente de prueba "PRUEBA Pedro Pérez" (abono de $120.000 con
   comprobante, $30.000 en efectivo, anular, montos inválidos, sin comprobante). Datos y comprobantes de prueba
-  borrados; el siguiente pedido sigue siendo el #9. Tipos, lint y compilación sin errores. **Falta publicar.**
+  borrados; el siguiente pedido sigue siendo el #9. Tipos, lint y compilación sin errores.
 - Limpieza pendiente (después de publicar): las columnas `orders.paid_at` y `orders.payment_note` (de la versión
   anterior de Cartera) quedaron sin uso y vacías; se pueden quitar con una migración y dejar `private.validar_pedido`
   como antes (un pedido completado no cambia nunca).
