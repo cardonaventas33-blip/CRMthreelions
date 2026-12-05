@@ -1,6 +1,7 @@
 // Despachos: transportadoras, estados y el aviso por WhatsApp (sirven en el navegador y en el servidor)
 import { partesColombia, sumarDias, textoFecha } from "@/lib/agenda/fechas";
 import { tieneWhatsApp } from "@/lib/contacto";
+import { EMPRESA } from "@/lib/empresa";
 
 export const TRANSPORTADORAS = ["Servientrega", "Coordinadora", "Interrapidísimo", "Envía", "TCC", "Deprisa"] as const;
 export const ENTREGA_PROPIA = "Entrega propia";
@@ -67,8 +68,8 @@ export function textoAvisoDespacho(
     saludo,
     "",
     propia
-      ? `Le cuento que su pedido #${pedido.number} de Three Lions SAS salió ${cuando}: se lo llevamos nosotros.`
-      : `Le cuento que su pedido #${pedido.number} de Three Lions SAS salió ${cuando} por ${pedido.carrier}.`,
+      ? `Le cuento que su pedido #${pedido.number} de ${EMPRESA.nombre} salió ${cuando}: se lo llevamos nosotros.`
+      : `Le cuento que su pedido #${pedido.number} de ${EMPRESA.nombre} salió ${cuando} por ${pedido.carrier}.`,
     ...(!propia && pedido.tracking_number ? [`Número de guía: ${pedido.tracking_number}`] : []),
     "",
     "Quedo atento a cualquier duda.",

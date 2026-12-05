@@ -3,6 +3,7 @@ import { Mail, MessageCircle } from "lucide-react";
 import type { PedidoDetalle } from "@/lib/catalogo/datos";
 import { pesos } from "@/lib/clientes/opciones";
 import { enlaceCorreo, enlaceWhatsApp, esCorreo, tieneWhatsApp } from "@/lib/contacto";
+import { EMPRESA } from "@/lib/empresa";
 
 const MAX_LINEAS = 30;
 
@@ -15,7 +16,7 @@ function textoPedido(pedido: PedidoDetalle, saludo: string, firma: string) {
   return [
     saludo,
     "",
-    `Le comparto el pedido #${pedido.number} de Three Lions SAS:`,
+    `Le comparto el pedido #${pedido.number} de ${EMPRESA.nombre}:`,
     "",
     ...lineas,
     "",
@@ -57,7 +58,7 @@ const boton = "inline-flex min-h-10 items-center gap-1.5 rounded-lg border borde
 export function EnviarPedido({ pedido, firma }: { pedido: PedidoDetalle; firma: string }) {
   const cliente = pedido.cliente;
   const destinos = cliente ? destinosDe(cliente) : [];
-  const asunto = `Pedido #${pedido.number} · Three Lions SAS`;
+  const asunto = `Pedido #${pedido.number} · ${EMPRESA.nombre}`;
 
   return (
     <section className="rounded-xl border border-line p-4 sm:p-5">

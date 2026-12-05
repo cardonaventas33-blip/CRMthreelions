@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Colores del CRM Three Lions (elegidos por el dueño):
+  Colores del CRM (elegidos por el dueño):
   fondo blanco, letras negras y carpetas rojas.
   El logo conserva sus colores originales (azul marino y dorado).
   Todo el CRM usa estos nombres; el modo oscuro solo cambia sus valores (más abajo).

@@ -73,7 +73,7 @@ export default async function Configuracion() {
             <Conexion
               icono={Mail}
               titulo="Correo"
-              despues="Envío automático con Resend desde un correo de la empresa: necesita un dominio propio (ej.: threelions.com.co)."
+              despues="Envío automático con Resend desde un correo de la empresa: necesita un dominio propio (ej.: distrifiltros.com.co)."
             >
               El botón &quot;Correo&quot; de cada pedido abre el correo de quien lo toca (Gmail, Outlook…) con el pedido escrito. El
               correo sale desde su propia cuenta.

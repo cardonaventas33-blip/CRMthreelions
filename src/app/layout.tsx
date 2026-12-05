@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cinzel, Inter } from "next/font/google";
+import { EMPRESA } from "@/lib/empresa";
 import { SCRIPT_TEMA } from "@/lib/tema";
 import "./globals.css";
 
@@ -17,10 +18,10 @@ const cinzel = Cinzel({
 
 export const metadata: Metadata = {
   title: {
-    default: "CRM Three Lions",
-    template: "%s · CRM Three Lions",
+    default: EMPRESA.crm,
+    template: `%s · ${EMPRESA.crm}`,
   },
-  description: "Clientes, agenda, catálogo y pedidos de Three Lions SAS.",
+  description: `Clientes, agenda, catálogo y pedidos de ${EMPRESA.nombre}.`,
 };
 
 export default function RootLayout({

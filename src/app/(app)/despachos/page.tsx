@@ -4,6 +4,7 @@ import { CircleCheck, Truck } from "lucide-react";
 import { TarjetaDespacho } from "@/components/despachos/tarjeta-despacho";
 import { hoyColombia } from "@/lib/agenda/fechas";
 import { MAX_ENTREGADOS, listarDespachos, type Despacho } from "@/lib/despachos/datos";
+import { EMPRESA } from "@/lib/empresa";
 import { obtenerUsuarioActual } from "@/lib/sesion";
 
 export const metadata: Metadata = { title: "Despachos" };
@@ -27,7 +28,7 @@ export default async function Despachos({ searchParams }: Props) {
   const [yo, datos] = await Promise.all([obtenerUsuarioActual(), listarDespachos()]);
   const esAdmin = yo?.rol === "admin";
   const hoy = hoyColombia();
-  const firma = [yo?.nombre, "Three Lions SAS"].filter(Boolean).join("\n");
+  const firma = [yo?.nombre, EMPRESA.nombre].filter(Boolean).join("\n");
 
   const listas: Record<Pestana, Despacho[]> = {
     "por-despachar": datos.porDespachar,

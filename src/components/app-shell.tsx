@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Menu } from "lucide-react";
 import { Contador, MenuLateral } from "@/components/menu-lateral";
+import { EMPRESA } from "@/lib/empresa";
 import type { AvisosMenu } from "@/lib/navegacion";
 import type { UsuarioVisible } from "@/lib/roles";
 
@@ -71,16 +72,8 @@ export function AppShell({
             </span>
           )}
         </button>
-        <Image
-          src="/brand/logo-three-lions.png"
-          alt=""
-          width={32}
-          height={32}
-          className="rounded-full"
-        />
-        <p className="font-display text-base font-semibold tracking-[0.1em]">
-          THREE LIONS
-        </p>
+        <Image src={EMPRESA.logo} alt="" width={32} height={32} className="shrink-0" />
+        <p className="font-display text-base font-semibold tracking-[0.08em]">{EMPRESA.marca}</p>
       </header>
 
       {/* Celular: menú que se desliza desde la izquierda */}

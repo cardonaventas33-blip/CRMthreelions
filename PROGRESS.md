@@ -1,6 +1,25 @@
-# Progreso del proyecto — CRM Three Lions SAS
+# Progreso del proyecto — CRM Distrifiltros (antes CRM Three Lions SAS)
 
 > Si en otra sesión escribes "continúa", Claude lee este archivo y `docs/PLANO.md` y sigue desde aquí.
+
+## Cambio a Distrifiltros (4-dic-2026, pedido por el dueño) — listo; falta el permiso para publicarlo
+- [x] El dueño mandó el logo de **DISTRIFILTROS** (escudo gris con borde dorado, corona, "DF" y laureles) y eligió
+  **cambiar este mismo CRM** (mismos datos y usuarios; no un CRM aparte) y **cambiar el nombre de su cuenta de
+  administrador a "Juan Zea"** (mismo correo y contraseña).
+- [x] Logo: `public/brand/logo-distrifiltros.png` (escudo, fondo transparente; menú, barra del celular y "sin acceso"),
+  `public/brand/logo-distrifiltros-completo.png` (escudo + nombre; pantalla de entrada), `src/app/favicon.ico`
+  (16, 32 y 48 px) y `src/app/apple-icon.png` (fondo blanco). Se hicieron con `sharp` (el fondo blanco de afuera y el
+  de adentro de las letras se volvió transparente). Los logos viejos de Three Lions siguen en `public/` (sin usar).
+- [x] Nombre en un solo lugar: `src/lib/empresa.ts` (`EMPRESA.nombre`, `marca`, `crm`, `logo`, `logoCompleto`).
+  Cambia: título de la pestaña ("CRM Distrifiltros"), menú y barra del celular ("DISTRIFILTROS"), pie del menú,
+  pantalla de entrada, firmas y mensajes de WhatsApp y correo (pedido, despacho, confirmar cita) y Google Calendar.
+- [x] Base de datos: el perfil de administrador "Deybis cardona" ahora se llama **"Juan Zea"** (ya se ve en la página
+  publicada, porque es la misma base). El cliente "Three lions sas" no se tocó (es un dato).
+- [x] Probado: pantalla de entrada en computador y celular, en modo claro y oscuro; el nombre cabe en el menú
+  (126 px) y en la barra del celular (139 px). El menú con sesión no se pudo ver (el panel no tenía sesión).
+  Tipos, lint y compilación sin errores.
+- La dirección de la página sigue siendo https://cr-mthreelions.vercel.app (cambiarla es otro paso, en Vercel) y el
+  repositorio sigue llamándose `CRMthreelions`. El color rojo de los botones no se cambió.
 
 ## Fase actual
 **Fase 4: Agenda y comunicación — PUBLICADA (27-nov-2026), con permiso del dueño.**
@@ -382,9 +401,9 @@ Catálogo, editar una plumilla de la línea → subir la foto → "Usar en toda 
   (`scripts\guardar-claves.ps1`, `scripts\crear-admin.ps1`). El portapapeles a veces queda bloqueado en Windows.
 - Antes de `npm run build` hay que detener el servidor de desarrollo (ambos usan `.next`). Después de compilar,
   el servidor de desarrollo a veces se cierra con "EINVAL … readlink" (OneDrive y la carpeta `.next`):
-  basta con arrancarlo otra vez. Si es `npm run build` el que falla con "EINVAL … readlink" en `.next\static\development`
-  (y repetir no sirve), se borra esa carpeta generada con `cmd /c "rmdir /s /q .next\static\development"` y se compila
-  otra vez (la crea sola el servidor de desarrollo; no tiene datos del dueño).
+  basta con arrancarlo otra vez. Si es `npm run build` el que falla con "EINVAL … readlink" en algún archivo de `.next`
+  (y repetir no sirve), se borra la carpeta generada con `cmd /c "rmdir /s /q .next"` y se compila otra vez (Next la
+  crea sola; no tiene datos del dueño). Pasó el 28-nov y el 4-dic.
 - Programas con la clave secreta (leen `.env.local` sin mostrarla): `scripts/cargar-plumillas.mjs` y
   `scripts/imcovalle.mjs`. Ambos se pueden correr varias veces sin repetir productos; `--simular` no cambia nada.
 - Búsqueda: la columna `products.search` se calcula sola (nombre + código + línea + medida + marca, sin tildes).

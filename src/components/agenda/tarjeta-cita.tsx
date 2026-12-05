@@ -4,6 +4,7 @@ import type { Cita } from "@/lib/agenda/datos";
 import { conMayuscula, enlaceGoogleCalendar, partesColombia, textoFecha, textoHora } from "@/lib/agenda/fechas";
 import { TIPOS_CITA } from "@/lib/agenda/opciones";
 import { enlaceWhatsApp, tieneWhatsApp } from "@/lib/contacto";
+import { EMPRESA } from "@/lib/empresa";
 
 // Celular para avisarle al cliente: primero un contacto comercial, luego cualquier contacto, luego el de la empresa
 function celularDelCliente(cita: Cita) {
@@ -36,14 +37,14 @@ export function TarjetaCita({
   const celular = celularDelCliente(cita);
 
   const mensajeWhatsApp = celular
-    ? `Hola${celular.nombre ? ` ${celular.nombre}` : ""}, le escribo de Three Lions para confirmar nuestra cita (${cita.title}) el ${diaLargo} a las ${textoHora(cita.start_at)}. ¡Gracias!`
+    ? `Hola${celular.nombre ? ` ${celular.nombre}` : ""}, le escribo de ${EMPRESA.nombre} para confirmar nuestra cita (${cita.title}) el ${diaLargo} a las ${textoHora(cita.start_at)}. ¡Gracias!`
     : "";
 
   const google = enlaceGoogleCalendar({
     titulo: nombreCliente ? `${cita.title} · ${nombreCliente}` : cita.title,
     inicio: cita.start_at,
     fin: cita.end_at,
-    detalles: [nombreCliente && `Cliente: ${nombreCliente}`, cita.notes, "Agendada en el CRM Three Lions"].filter(Boolean).join("\n"),
+    detalles: [nombreCliente && `Cliente: ${nombreCliente}`, cita.notes, `Agendada en el ${EMPRESA.crm}`].filter(Boolean).join("\n"),
     lugar,
   });
 

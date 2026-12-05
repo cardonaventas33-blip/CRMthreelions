@@ -1,19 +1,14 @@
 import Image from "next/image";
 import { LogOut, ShieldAlert } from "lucide-react";
 import { cerrarSesion } from "@/lib/acciones/sesion";
+import { EMPRESA } from "@/lib/empresa";
 
 // Lo que ve alguien con sesión pero todavía sin rol (pendiente)
 export function SinAcceso({ correo }: { correo: string }) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-paper px-4 py-10">
       <div className="w-full max-w-sm text-center">
-        <Image
-          src="/brand/logo-three-lions.png"
-          alt=""
-          width={72}
-          height={72}
-          className="mx-auto rounded-full"
-        />
+        <Image src={EMPRESA.logo} alt="" width={72} height={72} className="mx-auto" />
         <div className="mt-6 rounded-2xl border border-line p-6">
           <ShieldAlert className="mx-auto size-8 text-brand" aria-hidden />
           <h1 className="mt-3 text-xl font-bold text-balance">Tu cuenta aún no tiene acceso</h1>

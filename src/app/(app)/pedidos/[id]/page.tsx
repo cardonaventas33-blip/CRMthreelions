@@ -11,6 +11,7 @@ import { hoyColombia } from "@/lib/agenda/fechas";
 import { listarCategorias, obtenerPedido } from "@/lib/catalogo/datos";
 import { nombrePlazo } from "@/lib/clientes/opciones";
 import { estadoDespacho } from "@/lib/despachos/opciones";
+import { EMPRESA } from "@/lib/empresa";
 import { obtenerUsuarioActual } from "@/lib/sesion";
 
 type Props = { params: Promise<{ id: string }> };
@@ -29,7 +30,7 @@ export default async function PaginaPedido({ params }: Props) {
   const [yo, pedido, categorias] = await Promise.all([obtenerUsuarioActual(), obtenerPedido(id), listarCategorias()]);
   if (!pedido) notFound();
   const puedeEditar = yo?.rol === "admin" || yo?.id === pedido.user_id;
-  const firma = [yo?.nombre, "Three Lions SAS"].filter(Boolean).join("\n");
+  const firma = [yo?.nombre, EMPRESA.nombre].filter(Boolean).join("\n");
   const hoy = hoyColombia();
 
   // Despacho: aparece cuando el pedido ya se envió

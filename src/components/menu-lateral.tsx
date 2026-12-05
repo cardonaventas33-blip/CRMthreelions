@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ChevronDown, LogOut, X } from "lucide-react";
 import { SelectorTema } from "@/components/selector-tema";
+import { EMPRESA } from "@/lib/empresa";
 import { cerrarSesion } from "@/lib/acciones/sesion";
 import { grupos, inicio, type AvisosMenu } from "@/lib/navegacion";
 import { iniciales, NOMBRE_ROL, type UsuarioVisible } from "@/lib/roles";
@@ -57,15 +58,9 @@ export function MenuLateral({ usuario, avisos = {}, onCerrar }: Props) {
     <div className="flex h-full flex-col">
       {/* Marca */}
       <div className="flex items-center gap-3 border-b border-line px-4 py-4">
-        <Image
-          src="/brand/logo-three-lions.png"
-          alt=""
-          width={44}
-          height={44}
-          className="rounded-full"
-        />
+        <Image src={EMPRESA.logo} alt="" width={44} height={44} className="shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-base font-semibold tracking-[0.1em]">THREE LIONS</p>
+          <p className="font-display text-[15px] font-semibold tracking-[0.06em]">{EMPRESA.marca}</p>
           <p className="text-sm text-ink-soft">CRM comercial</p>
         </div>
         {onCerrar && (
@@ -185,7 +180,7 @@ export function MenuLateral({ usuario, avisos = {}, onCerrar }: Props) {
             Cerrar sesión
           </button>
         </form>
-        <p className="px-3 pt-2 text-xs text-ink-soft">Three Lions SAS · Shaping the future</p>
+        <p className="px-3 pt-2 text-xs text-ink-soft">{EMPRESA.nombre}</p>
       </div>
     </div>
   );

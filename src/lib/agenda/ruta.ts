@@ -5,6 +5,7 @@ import type { Cita, DatosCliente } from "@/lib/agenda/datos";
 import { enlaceGoogleCalendar, partesColombia, textoFecha, textoHora } from "@/lib/agenda/fechas";
 import { textoLugar, type TipoCita } from "@/lib/agenda/opciones";
 import { enlaceWhatsApp, tieneWhatsApp } from "@/lib/contacto";
+import { EMPRESA } from "@/lib/empresa";
 
 export type HistorialVisita = {
   ultimaCompra: { total: number; fecha: string } | null;
@@ -65,7 +66,7 @@ export function armarVisita(cita: Cita, datos: DatosCliente | undefined, puedeEd
   const celular = [contacto?.phone, ...contactos.map((c) => c.phone), cliente?.phone].find((t) => tieneWhatsApp(t)) ?? null;
 
   const diaLargo = textoFecha(fecha, { weekday: "long", day: "numeric", month: "long" });
-  const mensaje = `Hola${contacto ? ` ${contacto.first_name}` : ""}, le escribo de Three Lions para confirmar nuestra visita el ${diaLargo} a las ${textoHora(cita.start_at)}. ¡Gracias!`;
+  const mensaje = `Hola${contacto ? ` ${contacto.first_name}` : ""}, le escribo de ${EMPRESA.nombre} para confirmar nuestra visita el ${diaLargo} a las ${textoHora(cita.start_at)}. ¡Gracias!`;
 
   return {
     ...historialDe(datos, ahora),
@@ -94,7 +95,7 @@ export function armarVisita(cita: Cita, datos: DatosCliente | undefined, puedeEd
         titulo: nombreCliente ? `${cita.title} · ${nombreCliente}` : cita.title,
         inicio: cita.start_at,
         fin: cita.end_at,
-        detalles: [nombreCliente && `Cliente: ${nombreCliente}`, cita.sede?.name, cita.notes, "Agendada en el CRM Three Lions"]
+        detalles: [nombreCliente && `Cliente: ${nombreCliente}`, cita.sede?.name, cita.notes, `Agendada en el ${EMPRESA.crm}`]
           .filter(Boolean)
           .join("\n"),
         lugar: [direccion, ciudad].filter(Boolean).join(", "),
