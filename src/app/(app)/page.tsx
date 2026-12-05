@@ -4,7 +4,6 @@ import {
   CalendarDays,
   CircleDollarSign,
   ClipboardList,
-  Disc3,
   ListTodo,
   Package,
   ShoppingCart,
@@ -169,11 +168,19 @@ export default async function Inicio() {
       </div>
 
       <h2 className="mt-8 text-lg font-semibold">Ventas por tipo de producto</h2>
-      <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Tarjeta titulo="Llantas" icono={Disc3} indicador={resumen.categorias.llantas} formato={pesos} periodoAnterior={resumen.periodoAnterior} />
+      <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
         <Tarjeta titulo="Baterías" icono={BatteryCharging} indicador={resumen.categorias.baterias} formato={pesos} periodoAnterior={resumen.periodoAnterior} />
         <Tarjeta titulo="Plumillas" icono={Wind} indicador={resumen.categorias.plumillas} formato={pesos} periodoAnterior={resumen.periodoAnterior} />
-        <Tarjeta titulo="Otros productos" icono={Wrench} indicador={resumen.categorias.otros} formato={pesos} periodoAnterior={resumen.periodoAnterior} />
+        <Tarjeta
+          titulo="Otros productos"
+          icono={Wrench}
+          indicador={{
+            actual: resumen.categorias.otros.actual + resumen.categorias.llantas.actual,
+            anterior: resumen.categorias.otros.anterior + resumen.categorias.llantas.anterior,
+          }}
+          formato={pesos}
+          periodoAnterior={resumen.periodoAnterior}
+        />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">

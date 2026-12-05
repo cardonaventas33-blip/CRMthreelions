@@ -45,7 +45,7 @@ export default async function Despachos({ searchParams }: Props) {
     ? {
         "por-despachar": `Se deshizo el despacho del pedido #${resaltado.number}: está otra vez por despachar.`,
         despachados: `Listo: el pedido #${resaltado.number} quedó despachado. Si quieres, avísale al cliente por WhatsApp.`,
-        entregados: `Listo: el pedido #${resaltado.number} quedó entregado y su stock ya se descontó.`,
+        entregados: `Listo: el pedido #${resaltado.number} quedó entregado y su stock ya se descontó. Queda en Cartera hasta que se registre su pago.`,
       }[ver]
     : null;
 

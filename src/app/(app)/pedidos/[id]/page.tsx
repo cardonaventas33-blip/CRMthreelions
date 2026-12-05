@@ -7,7 +7,8 @@ import { AccionesDespacho } from "@/components/despachos/acciones-despacho";
 import { AvisoWhatsApp, DatosDespacho, InsigniaDespacho } from "@/components/despachos/tarjeta-despacho";
 import { EditorPedido } from "@/components/pedidos/editor";
 import { EnviarPedido } from "@/components/pedidos/enviar-pedido";
-import { hoyColombia } from "@/lib/agenda/fechas";
+import { hoyColombia, partesColombia, textoFecha } from "@/lib/agenda/fechas";
+import { estadoVence, fechaVence } from "@/lib/cartera/opciones";
 import { listarCategorias, obtenerPedido } from "@/lib/catalogo/datos";
 import { nombrePlazo } from "@/lib/clientes/opciones";
 import { estadoDespacho } from "@/lib/despachos/opciones";
@@ -36,6 +37,33 @@ export default async function PaginaPedido({ params }: Props) {
   // Despacho: aparece cuando el pedido ya se envió
   const envio = estadoDespacho(pedido);
   const aviso = envio === "despachado" ? <AvisoWhatsApp pedido={pedido} cliente={pedido.cliente} hoy={hoy} firma={firma} /> : null;
+
+  // Cartera: un pedido entregado queda por cobrar hasta que se registra su pago
+  const corta = (fecha: string) => textoFecha(fecha, { day: "numeric", month: "short", year: "numeric" });
+  const vence =
+    envio === "entregado" && !pedido.paid_at
+      ? fechaVence(partesColombia(pedido.delivered_at ?? pedido.updated_at).fecha, pedido.cliente?.payment_term_days ?? 0)
+      : null;
+  const pago =
+    envio !== "entregado" ? null : pedido.paid_at ? (
+      <p className="rounded-xl bg-ok-soft px-3 py-2 text-sm">
+        Pagado el {corta(partesColombia(pedido.paid_at).fecha)}
+        {pedido.payment_note ? ` · ${pedido.payment_note}` : ""}.
+      </p>
+    ) : (
+      vence && (
+        <p
+          className={`rounded-xl px-3 py-2 text-sm ${
+            estadoVence(vence, hoy).tono === "vencido" ? "bg-danger-soft text-danger" : "bg-warn-soft text-warn"
+          }`}
+        >
+          Por cobrar: vence el {corta(vence)} ({estadoVence(vence, hoy).texto.toLowerCase()}).{" "}
+          <Link href="/cartera" className="font-semibold underline">
+            Ver cartera
+          </Link>
+        </p>
+      )
+    );
   const despacho = envio && (
     <section className="rounded-xl border border-line p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
@@ -45,6 +73,7 @@ export default async function PaginaPedido({ params }: Props) {
       {envio === "por-despachar" && <p className="mt-1 text-sm text-ink-soft">Todavía no ha salido.</p>}
       <div className="mt-3 flex flex-col gap-4">
         <DatosDespacho pedido={pedido} hoy={hoy} />
+        {pago}
         {puedeEditar ? <AccionesDespacho key={envio} id={pedido.id} estado={envio} hoy={hoy} volver="pedido" extra={aviso} /> : aviso}
       </div>
       <Link href={`/despachos?ver=${PESTANA[envio]}`} className="mt-3 inline-flex min-h-9 items-center text-sm font-semibold text-brand hover:underline">

@@ -2,6 +2,28 @@
 
 > Si en otra sesión escribes "continúa", Claude lee este archivo y `docs/PLANO.md` y sigue desde aquí.
 
+## Dorado, Cartera y sin Llantas en el Inicio (4-dic-2026, pedidos del dueño) — listos; falta el permiso para publicar
+- [x] **Color dorado** (el dueño aceptó cambiar el rojo por un dorado como el del logo). En `globals.css`, `brand` pasa a
+  dorado (claro `#8c6420` con letra blanca; oscuro `#d4af61` con letra oscura) y se crea `danger` (el rojo de antes)
+  solo para avisos: errores, tareas vencidas, prioridad alta, botones de borrar o quitar, "Agotado", baja en ventas,
+  documentos que faltan, la barra de "compró hace poco" y el numerito del menú. Probado en modo claro y oscuro.
+- [x] Pedido "agregar cartera, quitar llantas". El dueño eligió **Cartera como opción del menú** (en Gestiones) y que
+  funcione con **pedidos entregados sin pagar**.
+- [x] Migración `20261205010000_cartera.sql` (aplicada): en pedidos `paid_at` (cuándo se registró el pago) y
+  `payment_note` (cómo pagó, opcional). Un pedido completado ya no se puede cambiar, **salvo para registrar o quitar
+  su pago**; y el pago solo se registra en pedidos entregados. 7 de 7 pruebas OK (registrar, quitar, no cambiar otras
+  cosas, no pagar sin entregar, nota muy larga, otro vendedor no puede y el stock no se descuenta dos veces).
+- [x] `/cartera`: por cobrar, vencida y al día; cada cliente con sus pedidos entregados sin pagar (entregado el, vence
+  el según su plazo — contado, 8, 15, 30… días —, "Vencido hace N días" en rojo), **Registrar pago** (con nota
+  opcional), **Recordar por WhatsApp** (mensaje con los pedidos y el total) y "Pagos registrados hace poco" con
+  **Quitar pago**. Registra el pago el vendedor del pedido o un administrador.
+- [x] Página del pedido entregado: "Por cobrar: vence el …" o "Pagado el …". Despachos: al entregar avisa que el pedido
+  queda en Cartera.
+- [x] Inicio: se quitó la tarjeta **Llantas** (quedan Baterías, Plumillas y Otros productos; si se vende una llanta,
+  cuenta en "Otros productos").
+- [x] Probado en computador y celular con datos de prueba (ya borrados; el siguiente pedido sigue siendo el #9).
+  Tipos, lint y compilación sin errores. **Falta publicar.**
+
 ## Cambio a Distrifiltros (4-dic-2026, pedido por el dueño) — PUBLICADO (4-dic-2026), con permiso del dueño
 - [x] Revisado en la página publicada: la entrada muestra el logo de Distrifiltros, la pestaña dice
   "Entrar · CRM Distrifiltros" y el favicon y el ícono del celular son los nuevos; sin errores en la consola.
@@ -347,10 +369,12 @@ El dueño entró con su usuario administrador en la página publicada (https://c
 - Pantallas internas en `src/app/(app)/` (con menú); `/login` va fuera, sin menú.
 - Nombres de las claves: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (pública por diseño) y
   `SUPABASE_SECRET_KEY` (solo servidor). Supabase usa las claves nuevas `sb_publishable_` y `sb_secret_`.
-- **Colores:** fondo blanco, letras negras, rojo `#c8102e` de acento. El logo conserva azul marino y dorado.
-  En el código: `bg-paper`, `text-ink`, `text-ink-soft`, `border-line`, `bg-mist`, `bg-brand`, `bg-brand-dark`, `bg-brand-soft`, `text-ok`.
-  Letra sobre botones rojos: `text-on-brand` (nunca `text-white`). No usar colores fijos (white, black, gray-…):
-  así el modo oscuro funciona solo. Excepción: el velo detrás del menú del celular (`bg-black/50`).
+- **Colores:** fondo blanco, letras negras y **dorado** de acento como el logo de Distrifiltros (desde el 4-dic-2026;
+  antes era el rojo `#c8102e` de Three Lions). El rojo quedó solo para avisos (`danger`).
+  En el código: `bg-paper`, `text-ink`, `text-ink-soft`, `border-line`, `bg-mist`, `bg-brand`, `bg-brand-dark`, `bg-brand-soft`, `text-ok`,
+  y para avisos `text-danger`, `bg-danger`, `bg-danger-soft`.
+  Letra sobre los botones dorados: `text-on-brand`; sobre el rojo: `text-on-danger` (nunca `text-white`). No usar colores
+  fijos (white, black, gray-…): así el modo oscuro funciona solo. Excepción: el velo detrás del menú del celular (`bg-black/50`).
 - **Modo oscuro:** opcional; por defecto el CRM se ve claro (como lo diseñó el dueño).
 - **Navegación:** menú lateral con íconos y grupos (como la referencia del dueño), sin carpetas.
 - **Agenda:** lunes a sábado, sin domingos.

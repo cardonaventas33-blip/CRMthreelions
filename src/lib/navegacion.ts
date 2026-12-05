@@ -11,6 +11,7 @@ import {
   UserCog,
   UserPlus,
   Users,
+  Wallet,
   Warehouse,
   type LucideIcon,
 } from "lucide-react";
@@ -105,6 +106,14 @@ export const grupos: GrupoMenu[] = [
         icono: Truck,
         fase: 4,
         descripcion: "Pedidos enviados por despachar, despachados (transportadora y guía) y entregados.",
+        paginaPropia: true,
+      },
+      {
+        slug: "cartera",
+        nombre: "Cartera",
+        icono: Wallet,
+        fase: 4,
+        descripcion: "Lo que deben los clientes por pedidos entregados, con su fecha de vencimiento según el plazo.",
         paginaPropia: true,
       },
     ],
