@@ -2,7 +2,9 @@
 
 > Si en otra sesión escribes "continúa", Claude lee este archivo y `docs/PLANO.md` y sigue desde aquí.
 
-## Cambio a Distrifiltros (4-dic-2026, pedido por el dueño) — listo; falta el permiso para publicarlo
+## Cambio a Distrifiltros (4-dic-2026, pedido por el dueño) — PUBLICADO (4-dic-2026), con permiso del dueño
+- [x] Revisado en la página publicada: la entrada muestra el logo de Distrifiltros, la pestaña dice
+  "Entrar · CRM Distrifiltros" y el favicon y el ícono del celular son los nuevos; sin errores en la consola.
 - [x] El dueño mandó el logo de **DISTRIFILTROS** (escudo gris con borde dorado, corona, "DF" y laureles) y eligió
   **cambiar este mismo CRM** (mismos datos y usuarios; no un CRM aparte) y **cambiar el nombre de su cuenta de
   administrador a "Juan Zea"** (mismo correo y contraseña).
