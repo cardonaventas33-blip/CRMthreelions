@@ -2,6 +2,22 @@
 
 > Si en otra sesión escribes "continúa", Claude lee este archivo y `docs/PLANO.md` y sigue desde aquí.
 
+## Carpeta "Cartera" en el menú (4-dic-2026, pedido del dueño) — LISTA, falta publicar (con tu permiso)
+- [x] Pedido: "cartera panel aparezca abajo de Tareas, que sea carpeta". El dueño eligió **Por cobrar y Pagos
+  reportados**. En el menú: Comercial → **Cartera** (Por cobrar, Pagos reportados) → Gestiones (Catálogo, Despachos)
+  → Administración.
+- [x] **Por cobrar** = la página `/cartera` de siempre, con pestañas arriba (Por cobrar | Pagos reportados) para
+  cambiar sin abrir el menú en el celular. Se quitó "Pagos reportados hace poco" (ahora tiene su propia página) y
+  queda un enlace "Míralo en Pagos reportados".
+- [x] **Pagos reportados** (`/cartera/pagos`, nueva): todos los abonos del mes por fecha de pago (`?mes=AAAA-MM`,
+  botones Anterior / Este mes / Siguiente, sin pasar del mes de hoy), total del mes, total por banco y la lista por
+  día (total del día; cliente, banco, quién lo reportó, comentario, monto, Comprobante y Anular para el admin o quien
+  lo reportó). Datos en `listarPagos` de `src/lib/cartera/datos.ts`.
+- [x] El menú marca solo la opción más precisa (en `/cartera/pagos` no se marca también "Por cobrar").
+- [x] Probado en computador y celular con el cliente "PRUEBA Cliente pagos" (4 abonos en dic. y nov., mes vacío,
+  meses inválidos o futuros, un abono de $150.000 con comprobante: el enlace abre la imagen; Anular desde la página
+  nueva borra el abono y su comprobante). Datos de prueba borrados. Tipos, lint y compilación sin errores.
+
 ## Cartera en la ficha del cliente y abonos "Reportar pago" (4-dic-2026, pedido del dueño) — PUBLICADOS (4-dic-2026), con permiso del dueño
 - [x] Publicado en Vercel: la versión nueva quedó en línea y `/cartera` y `/pedidos/nuevo` piden sesión. Por dentro no se
   pudo ver (el panel de Claude no tenía sesión en la página publicada); se probó completo en el computador.

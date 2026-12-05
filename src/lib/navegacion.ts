@@ -1,9 +1,11 @@
 import {
   CalendarDays,
   ClipboardList,
+  HandCoins,
   LayoutDashboard,
   ListTodo,
   Package,
+  ReceiptText,
   Settings,
   ShieldCheck,
   Store,
@@ -87,6 +89,29 @@ export const grupos: GrupoMenu[] = [
     ],
   },
   {
+    // Carpeta pedida por el dueño (4-dic-2026): justo debajo de Tareas
+    titulo: "Cartera",
+    icono: Wallet,
+    secciones: [
+      {
+        slug: "cartera",
+        nombre: "Por cobrar",
+        icono: HandCoins,
+        fase: 4,
+        descripcion: "Lo que deben los clientes por pedidos entregados, con su fecha de vencimiento según el plazo.",
+        paginaPropia: true,
+      },
+      {
+        slug: "cartera/pagos",
+        nombre: "Pagos reportados",
+        icono: ReceiptText,
+        fase: 4,
+        descripcion: "Todos los pagos (abonos) que reportó el equipo, mes por mes, con banco y comprobante.",
+        paginaPropia: true,
+      },
+    ],
+  },
+  {
     // Grupo pedido por el dueño (28-nov-2026): el catálogo y los despachos
     titulo: "Gestiones",
     icono: Warehouse,
@@ -106,14 +131,6 @@ export const grupos: GrupoMenu[] = [
         icono: Truck,
         fase: 4,
         descripcion: "Pedidos enviados por despachar, despachados (transportadora y guía) y entregados.",
-        paginaPropia: true,
-      },
-      {
-        slug: "cartera",
-        nombre: "Cartera",
-        icono: Wallet,
-        fase: 4,
-        descripcion: "Lo que deben los clientes por pedidos entregados, con su fecha de vencimiento según el plazo.",
         paginaPropia: true,
       },
     ],

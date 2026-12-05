@@ -109,10 +109,10 @@ type ClienteCartera = {
 
 export type CarteraCliente = ReturnType<typeof aplicarAbonos> & { cliente: ClienteCartera; pendientes: CargoConSaldo[] };
 
-// Cartera de todos los clientes que deben (primero el que más tiene vencido) y los últimos abonos
+// Cartera de todos los clientes que deben (primero el que más tiene vencido)
 export async function listarCartera(hoy: string) {
   const supabase = await crearClienteServidor();
-  const [pedidos, abonos, recientes] = await Promise.all([
+  const [pedidos, abonos] = await Promise.all([
     supabase
       .from("orders")
       .select(
@@ -121,11 +121,6 @@ export async function listarCartera(hoy: string) {
       .eq("status", "completado")
       .limit(5000),
     supabase.from("client_payments").select("client_id, amount").limit(20000),
-    supabase
-      .from("client_payments")
-      .select(`${CAMPOS_ABONO}, cliente:clients(name, trade_name)`)
-      .order("created_at", { ascending: false })
-      .limit(20),
   ]);
 
   const abonadoPor = new Map<string, number>();
@@ -151,9 +146,25 @@ export async function listarCartera(hoy: string) {
 
   return {
     clientes,
-    recientes: await conComprobantes((recientes.data ?? []) as unknown as AbonoCrudo[]),
     total: clientes.reduce((suma, c) => suma + c.saldo, 0),
     vencido: clientes.reduce((suma, c) => suma + c.vencido, 0),
-    error: pedidos.error || abonos.error || recientes.error ? "No se pudo cargar la cartera." : null,
+    error: pedidos.error || abonos.error ? "No se pudo cargar la cartera." : null,
+  };
+}
+
+// Pagos reportados con fecha de pago entre "desde" (incluido) y "hasta" (sin incluir), del más reciente al más antiguo
+export async function listarPagos(desde: string, hasta: string) {
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase
+    .from("client_payments")
+    .select(`${CAMPOS_ABONO}, cliente:clients(name, trade_name)`)
+    .gte("paid_on", desde)
+    .lt("paid_on", hasta)
+    .order("paid_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(2000);
+  return {
+    pagos: await conComprobantes((data ?? []) as unknown as AbonoCrudo[]),
+    error: error ? "No se pudieron cargar los pagos reportados." : null,
   };
 }

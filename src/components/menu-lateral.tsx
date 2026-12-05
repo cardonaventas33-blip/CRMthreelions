@@ -43,8 +43,13 @@ export function MenuLateral({ usuario, avisos = {}, onCerrar }: Props) {
   const ruta = usePathname();
   const [cerrados, setCerrados] = useState<Record<string, boolean>>({});
 
-  const estaActiva = (href: string) =>
+  const coincide = (href: string) =>
     href === "/" ? ruta === "/" : ruta === href || ruta.startsWith(`${href}/`);
+  // Si dos opciones coinciden (/cartera y /cartera/pagos), se marca solo la más precisa
+  const opcionActiva = [inicio.href, ...grupos.flatMap((g) => g.secciones.map((s) => `/${s.slug}`))]
+    .filter(coincide)
+    .reduce<string | null>((mejor, href) => (mejor && mejor.length >= href.length ? mejor : href), null);
+  const estaActiva = (href: string) => href === opcionActiva;
 
   // Las opciones de administración solo las ve el administrador
   const gruposVisibles = grupos
@@ -79,9 +84,9 @@ export function MenuLateral({ usuario, avisos = {}, onCerrar }: Props) {
       <Link
         href="/cuenta"
         onClick={onCerrar}
-        aria-current={estaActiva("/cuenta") ? "page" : undefined}
+        aria-current={coincide("/cuenta") ? "page" : undefined}
         className={`flex items-center gap-3 border-b border-line px-4 py-4 transition-colors hover:bg-mist ${
-          estaActiva("/cuenta") ? "bg-mist" : ""
+          coincide("/cuenta") ? "bg-mist" : ""
         }`}
       >
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-semibold text-brand">

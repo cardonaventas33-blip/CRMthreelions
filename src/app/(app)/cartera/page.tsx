@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronDown, FileText, MessageCircle, Wallet } from "lucide-react";
-import { AnularPago } from "@/components/cartera/anular-pago";
+import { MessageCircle, Wallet } from "lucide-react";
 import { FormularioPago } from "@/components/cartera/formulario-pago";
+import { PestanasCartera } from "@/components/cartera/pestanas-cartera";
 import { hoyColombia, textoFecha } from "@/lib/agenda/fechas";
 import { listarCartera, type CarteraCliente } from "@/lib/cartera/datos";
 import { estadoVence, textoRecordatorio } from "@/lib/cartera/opciones";
@@ -12,7 +12,7 @@ import { destinoAviso } from "@/lib/despachos/opciones";
 import { EMPRESA } from "@/lib/empresa";
 import { obtenerUsuarioActual } from "@/lib/sesion";
 
-export const metadata: Metadata = { title: "Cartera" };
+export const metadata: Metadata = { title: "Cartera por cobrar" };
 
 const fechaCorta = (fecha: string) => textoFecha(fecha, { day: "numeric", month: "short" });
 
@@ -88,7 +88,6 @@ function TarjetaCliente({ grupo, hoy, firma }: { grupo: CarteraCliente; hoy: str
 export default async function Cartera() {
   const hoy = hoyColombia();
   const [yo, cartera] = await Promise.all([obtenerUsuarioActual(), listarCartera(hoy)]);
-  const esAdmin = yo?.rol === "admin";
   const firma = [yo?.nombre, EMPRESA.nombre].filter(Boolean).join("\n");
   const alDia = cartera.total - cartera.vencido;
 
@@ -98,7 +97,8 @@ export default async function Cartera() {
         <Wallet className="size-8 shrink-0 text-brand" aria-hidden />
         Cartera
       </h1>
-      <p className="mt-2 max-w-2xl text-base text-ink-soft">
+      <PestanasCartera activa="/cartera" />
+      <p className="mt-4 max-w-2xl text-base text-ink-soft">
         Lo que deben los clientes por pedidos entregados. Cada pedido vence según el plazo del cliente, contado desde la
         entrega. Los pagos que se reportan se descuentan primero de los pedidos que vencen antes.
       </p>
@@ -140,47 +140,13 @@ export default async function Cartera() {
         </ul>
       )}
 
-      {cartera.recientes.length > 0 && (
-        <details className="group mt-8">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
-            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
-            Pagos reportados hace poco ({cartera.recientes.length})
-          </summary>
-          <ul className="mt-2 divide-y divide-line rounded-xl border border-line px-3 sm:px-4">
-            {cartera.recientes.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p className="text-sm">
-                    <span className="font-semibold tabular-nums">{pesos(a.amount)}</span> ·{" "}
-                    <Link href={`/clientes/${a.client_id}?pestana=cartera`} className="hover:text-brand">
-                      {a.cliente}
-                    </Link>{" "}
-                    · {a.bank} · {fechaCorta(a.paid_on)}
-                  </p>
-                  <p className="text-xs break-words text-ink-soft">
-                    Lo reportó {a.quien}
-                    {a.note ? ` · ${a.note}` : ""}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1">
-                  {a.comprobante && (
-                    <a
-                      href={a.comprobante}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-brand hover:bg-brand-soft"
-                    >
-                      <FileText className="size-4" aria-hidden />
-                      Comprobante
-                    </a>
-                  )}
-                  {(esAdmin || a.reported_by === yo?.id) && <AnularPago id={a.id} monto={a.amount} />}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <p className="mt-8 text-sm text-ink-soft">
+        ¿Buscas un pago que ya se reportó?{" "}
+        <Link href="/cartera/pagos" className="font-semibold text-brand hover:underline">
+          Míralo en Pagos reportados
+        </Link>
+        .
+      </p>
     </div>
   );
 }
