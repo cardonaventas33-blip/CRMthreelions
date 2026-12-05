@@ -42,7 +42,7 @@ function Tendencia({ indicador }: { indicador: Indicador }) {
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
-        sube ? "bg-ok-soft text-ok" : "bg-brand-soft text-brand"
+        sube ? "bg-ok-soft text-ok" : "bg-danger-soft text-danger"
       }`}
     >
       <Icono className="size-3.5" aria-hidden />

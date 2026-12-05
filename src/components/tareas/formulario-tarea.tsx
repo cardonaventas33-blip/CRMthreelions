@@ -122,7 +122,7 @@ export function BorrarTarea({ id }: { id: string }) {
         type="button"
         onClick={borrar}
         disabled={pendiente}
-        className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl px-4 text-sm font-semibold text-brand hover:bg-brand-soft disabled:opacity-60"
+        className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl px-4 text-sm font-semibold text-danger hover:bg-danger-soft disabled:opacity-60"
       >
         <Trash2 className="size-4" aria-hidden />
         Borrar tarea

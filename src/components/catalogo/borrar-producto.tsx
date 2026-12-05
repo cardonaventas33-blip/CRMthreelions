@@ -29,7 +29,7 @@ export function BorrarProducto({ productoId, nombre }: { productoId: string; nom
         type="button"
         onClick={borrar}
         disabled={borrando}
-        className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl border border-brand/30 px-4 text-sm font-semibold text-brand hover:bg-brand-soft disabled:opacity-60"
+        className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl border border-danger/30 px-4 text-sm font-semibold text-danger hover:bg-danger-soft disabled:opacity-60"
       >
         <Trash2 className="size-4" aria-hidden />
         {borrando ? "Borrando…" : "Borrar producto"}

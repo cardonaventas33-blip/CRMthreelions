@@ -61,14 +61,14 @@ function TarjetaArchivo({ clienteId, archivo }: { clienteId: string; archivo: Ar
   return (
     <div
       className={`flex flex-col gap-3 rounded-xl border p-4 ${
-        cargado ? "border-ok/30 bg-ok-soft/40" : "border-brand/25 bg-brand-soft/40"
+        cargado ? "border-ok/30 bg-ok-soft/40" : "border-danger/25 bg-danger-soft/40"
       }`}
     >
       <div className="flex items-start gap-2">
         {cargado ? (
           <CircleCheck className="mt-0.5 size-5 shrink-0 text-ok" aria-hidden />
         ) : (
-          <CircleX className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
+          <CircleX className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden />
         )}
         <div className="min-w-0">
           <p className="font-semibold">{archivo.nombre}</p>
@@ -108,7 +108,7 @@ function TarjetaArchivo({ clienteId, archivo }: { clienteId: string; archivo: Ar
             type="button"
             onClick={quitar}
             disabled={quitando}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-danger hover:bg-danger-soft disabled:opacity-60"
           >
             <Trash2 className="size-4" aria-hidden />
             Quitar

@@ -116,7 +116,7 @@ function FilaItem({ pedidoId, item, editable }: { pedidoId: string; item: ItemPe
             aria-label={`Quitar ${p?.name ?? "producto"}`}
             disabled={quitando}
             onClick={() => iniciar(async () => void (await quitarProducto(pedidoId, item.id)))}
-            className="grid size-10 place-items-center rounded-lg text-brand hover:bg-brand-soft disabled:opacity-50"
+            className="grid size-10 place-items-center rounded-lg text-danger hover:bg-danger-soft disabled:opacity-50"
           >
             <Trash2 className="size-4" aria-hidden />
           </button>
@@ -288,7 +288,7 @@ function AccionesEstado({ pedido }: { pedido: PedidoDetalle }) {
                 });
               }
             }}
-            className={`${boton} text-brand hover:bg-brand-soft`}
+            className={`${boton} text-danger hover:bg-danger-soft`}
           >
             Borrar borrador
           </button>

@@ -44,7 +44,7 @@ export default async function Usuarios() {
             Equipo ({perfiles.length})
           </h2>
           {error ? (
-            <p className="p-5 text-sm text-brand">No se pudo cargar la lista de usuarios.</p>
+            <p className="p-5 text-sm text-danger">No se pudo cargar la lista de usuarios.</p>
           ) : (
             <ul className="divide-y divide-line">
               {perfiles.map((p) => (

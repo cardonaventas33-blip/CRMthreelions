@@ -2,7 +2,7 @@
 import { conMayuscula, sumarDias, textoFecha } from "@/lib/agenda/fechas";
 
 export const PRIORIDADES = {
-  alta: { nombre: "Alta", clase: "bg-brand-soft text-brand" },
+  alta: { nombre: "Alta", clase: "bg-danger-soft text-danger" },
   media: { nombre: "Media", clase: "bg-warn-soft text-warn" },
   baja: { nombre: "Baja", clase: "bg-mist text-ink-soft" },
 } as const;

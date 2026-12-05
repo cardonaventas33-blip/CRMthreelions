@@ -23,7 +23,7 @@ export function BotonImportante({ clienteId, importante }: { clienteId: string; 
         {importante ? "Cliente importante" : "Marcar importante"}
       </button>
       {mensaje.error && (
-        <p role="alert" className="text-xs text-brand">
+        <p role="alert" className="text-xs text-danger">
           {mensaje.error}
         </p>
       )}

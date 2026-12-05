@@ -100,7 +100,7 @@ export function ContactosCliente({
               type="button"
               onClick={() => borrar(c)}
               disabled={borrando}
-              className="inline-flex h-10 items-center gap-1.5 self-start rounded-lg px-3 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-1.5 self-start rounded-lg px-3 text-sm font-medium text-danger hover:bg-danger-soft disabled:opacity-60"
             >
               <Trash2 className="size-4" aria-hidden />
               Borrar contacto

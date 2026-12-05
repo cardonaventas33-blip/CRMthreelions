@@ -102,7 +102,7 @@ export default async function Despachos({ searchParams }: Props) {
           Solo puedes despachar y entregar tus propios pedidos; los demás los maneja su vendedor o un administrador.
         </p>
       )}
-      {datos.error && <p className="mt-4 text-sm text-brand">{datos.error}</p>}
+      {datos.error && <p className="mt-4 text-sm text-danger">{datos.error}</p>}
 
       {ordenada.length === 0 ? (
         <p className="mt-4 rounded-xl bg-mist px-4 py-6 text-center text-ink-soft">{PESTANAS[ver].vacio}</p>

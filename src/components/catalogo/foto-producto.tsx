@@ -93,7 +93,7 @@ export function FotoProducto({
                 iniciar(async () => setEstado(await quitarFotoProducto(productoId)));
               }
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-brand hover:bg-brand-soft disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-danger hover:bg-danger-soft disabled:opacity-60"
           >
             <Trash2 className="size-4" aria-hidden />
             Quitar

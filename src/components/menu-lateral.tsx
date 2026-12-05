@@ -23,7 +23,7 @@ type Props = {
 export function Contador({ numero, pequeno = false }: { numero: number; pequeno?: boolean }) {
   return (
     <span
-      className={`grid place-items-center rounded-full bg-brand font-bold text-on-brand tabular-nums ${
+      className={`grid place-items-center rounded-full bg-danger font-bold text-on-danger tabular-nums ${
         pequeno ? "h-5 min-w-5 px-1 text-[11px]" : "h-6 min-w-6 px-1.5 text-xs"
       }`}
     >

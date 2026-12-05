@@ -215,7 +215,7 @@ export default async function Agenda({ searchParams }: Props) {
         )}
       </div>
 
-      {error && <p className="mt-4 text-sm text-brand">{error}</p>}
+      {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
       <div className="mt-4">
         {vista === "dia" ? (

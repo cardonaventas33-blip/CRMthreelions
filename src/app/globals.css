@@ -5,8 +5,8 @@
 
 /*
   Colores del CRM (elegidos por el dueño):
-  fondo blanco, letras negras y carpetas rojas.
-  El logo conserva sus colores originales (azul marino y dorado).
+  fondo blanco, letras negras y dorado como el logo de Distrifiltros (desde el 4-dic-2026; antes era rojo).
+  "brand" = dorado de botones, enlaces y menú. "danger" = rojo solo para avisos: errores, vencidas, borrar, agotado.
   Todo el CRM usa estos nombres; el modo oscuro solo cambia sus valores (más abajo).
 */
 @theme {
@@ -15,10 +15,13 @@
   --color-ink-soft: #57534e; /* texto secundario, gris oscuro */
   --color-line: #e7e5e4; /* bordes y separadores suaves */
   --color-mist: #f5f5f4; /* gris muy claro: fondo al pasar el mouse */
-  --color-brand: #c8102e; /* rojo de las carpetas y botones */
-  --color-brand-dark: #9b0c22; /* rojo oscuro: pestaña de la carpeta, botón presionado */
-  --color-brand-soft: #fdeef0; /* rojo muy claro: fondos de avisos */
-  --color-on-brand: #ffffff; /* letra encima de los botones rojos */
+  --color-brand: #8c6420; /* dorado de botones, enlaces y menú (oscuro para que se lea sobre blanco) */
+  --color-brand-dark: #6f4e19; /* dorado más oscuro: botón al pasar el mouse */
+  --color-brand-soft: #f8f1e3; /* dorado muy claro: opción activa del menú, fondos suaves */
+  --color-on-brand: #ffffff; /* letra encima de los botones dorados */
+  --color-danger: #c8102e; /* rojo: errores, vencidas, borrar, agotado */
+  --color-danger-soft: #fdeef0; /* rojo muy claro: fondo de avisos de error */
+  --color-on-danger: #ffffff; /* letra encima del rojo */
   --color-ok: #15803d; /* verde: "listo", documento cargado, cliente validado */
   --color-ok-soft: #e8f6ed; /* verde muy claro: fondo de insignias "listo" */
   --color-warn: #b45309; /* ámbar: algo pendiente */
@@ -38,7 +41,7 @@
 
 /*
   Modo oscuro: los mismos nombres con colores pensados para fondo oscuro.
-  El rojo se aclara para que se lea bien sobre negro; por eso la letra de los botones rojos pasa a ser oscura.
+  El dorado y el rojo se aclaran para que se lean bien sobre negro; por eso la letra encima de ellos pasa a ser oscura.
   "color-scheme: dark" pone oscuras también las listas desplegables, calendarios y barras de desplazamiento.
 */
 :root.dark {
@@ -48,10 +51,13 @@
   --color-ink-soft: #a8a29e;
   --color-line: #34302d;
   --color-mist: #1f1c1a;
-  --color-brand: #f25a72;
-  --color-brand-dark: #f78a9c; /* en oscuro, el botón se aclara al pasar el mouse */
-  --color-brand-soft: #3a1520;
-  --color-on-brand: #1c0a0f;
+  --color-brand: #d4af61;
+  --color-brand-dark: #e2c27e; /* en oscuro, el botón se aclara al pasar el mouse */
+  --color-brand-soft: #2e2615;
+  --color-on-brand: #1c1608;
+  --color-danger: #f25a72;
+  --color-danger-soft: #3a1520;
+  --color-on-danger: #1c0a0f;
   --color-ok: #4ade80;
   --color-ok-soft: #12301d;
   --color-warn: #fbbf24;

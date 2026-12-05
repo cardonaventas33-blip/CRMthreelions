@@ -69,7 +69,7 @@ export default async function Tareas({ searchParams }: Props) {
         </Link>
       </nav>
 
-      {error && <p className="mt-4 text-sm text-brand">{error}</p>}
+      {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
       {grupos.length === 0 ? (
         <p className="mt-4 rounded-xl bg-mist px-4 py-6 text-center text-ink-soft">
@@ -78,15 +78,15 @@ export default async function Tareas({ searchParams }: Props) {
       ) : (
         grupos.map((g) => (
           <section key={g} aria-labelledby={`grupo-${g}`} className="mt-6">
-            <h2 id={`grupo-${g}`} className={`flex items-center gap-2 font-semibold ${g === "vencidas" ? "text-brand" : ""}`}>
+            <h2 id={`grupo-${g}`} className={`flex items-center gap-2 font-semibold ${g === "vencidas" ? "text-danger" : ""}`}>
               {GRUPOS_TAREA[g]}
               <span
-                className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${g === "vencidas" ? "bg-brand text-on-brand" : "bg-mist text-ink-soft"}`}
+                className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${g === "vencidas" ? "bg-danger text-on-danger" : "bg-mist text-ink-soft"}`}
               >
                 {cuenta(g)}
               </span>
             </h2>
-            <ul className={`mt-2 divide-y divide-line rounded-xl border px-3 sm:px-4 ${g === "vencidas" ? "border-brand/40" : "border-line"}`}>
+            <ul className={`mt-2 divide-y divide-line rounded-xl border px-3 sm:px-4 ${g === "vencidas" ? "border-danger/40" : "border-line"}`}>
               {porGrupo.get(g)!.map((t) => (
                 <FilaTarea key={t.id} tarea={t} hoy={hoy} />
               ))}

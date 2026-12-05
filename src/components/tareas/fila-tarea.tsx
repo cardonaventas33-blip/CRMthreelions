@@ -53,7 +53,7 @@ export function FilaTarea({ tarea, hoy }: { tarea: TareaFila; hoy: string }) {
             hecha
               ? "border-ok bg-ok text-on-brand"
               : vencida
-                ? "border-brand group-enabled:group-hover:bg-brand-soft"
+                ? "border-danger group-enabled:group-hover:bg-danger-soft"
                 : "border-ink-soft/50 group-enabled:group-hover:border-ink"
           } ${!tarea.puedeCambiar ? "opacity-50" : ""}`}
         >
@@ -66,7 +66,7 @@ export function FilaTarea({ tarea, hoy }: { tarea: TareaFila; hoy: string }) {
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
           <span
             className={`rounded-full px-2 py-0.5 font-semibold ${
-              vencida ? "bg-brand text-on-brand" : tarea.hecha ? "bg-ok-soft text-ok" : "bg-mist text-ink"
+              vencida ? "bg-danger text-on-danger" : tarea.hecha ? "bg-ok-soft text-ok" : "bg-mist text-ink"
             }`}
           >
             {fecha}
@@ -86,7 +86,7 @@ export function FilaTarea({ tarea, hoy }: { tarea: TareaFila; hoy: string }) {
         </div>
         {tarea.notes && <p className="mt-1 line-clamp-2 text-sm whitespace-pre-line text-ink-soft">{tarea.notes}</p>}
         {error && (
-          <p role="alert" className="mt-1 text-sm text-brand">
+          <p role="alert" className="mt-1 text-sm text-danger">
             {error}
           </p>
         )}
@@ -110,7 +110,7 @@ export function FilaTarea({ tarea, hoy }: { tarea: TareaFila; hoy: string }) {
             disabled={pendiente}
             aria-label={`Borrar: ${tarea.title}`}
             title="Borrar"
-            className="grid size-10 place-items-center rounded-lg text-ink-soft hover:bg-brand-soft hover:text-brand disabled:opacity-50"
+            className="grid size-10 place-items-center rounded-lg text-ink-soft hover:bg-danger-soft hover:text-danger disabled:opacity-50"
           >
             <Trash2 className="size-4" aria-hidden />
           </button>

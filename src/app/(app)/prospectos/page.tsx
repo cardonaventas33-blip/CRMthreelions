@@ -112,7 +112,7 @@ export default async function Prospectos() {
         Lista de prospectos
         <span className="rounded-full bg-mist px-2 py-0.5 text-xs text-ink-soft tabular-nums">{prospectos.length}</span>
       </h2>
-      {error && <p className="mt-3 text-sm text-brand">{error}</p>}
+      {error && <p className="mt-3 text-sm text-danger">{error}</p>}
       {prospectos.length === 0 ? (
         <p className="mt-3 rounded-xl bg-mist px-4 py-6 text-center text-ink-soft">
           Todavía no hay prospectos. Cuando visites a alguien nuevo, agrégalo aquí o desde la agenda.

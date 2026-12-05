@@ -59,7 +59,7 @@ export default async function Pedidos({ searchParams }: Props) {
         <Link href={enlace({ mios: !soloMios })} className={chip(soloMios)} aria-pressed={soloMios}>Solo los míos</Link>
       </nav>
 
-      {error && <p className="mt-4 text-sm text-brand">{error}</p>}
+      {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
       {pedidos.length === 0 && !error ? (
         <div className="mt-6 rounded-xl border border-dashed border-line px-6 py-12 text-center">

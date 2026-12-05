@@ -5,7 +5,7 @@ import { pesos } from "@/lib/clientes/opciones";
 // Barra "¿ya le toca comprar?": 100 % verde = ya le toca; poco % rojo = compró hace poco
 export function BarraCompra({ compra }: { compra: EstadoCompra }) {
   if (compra.tipo !== "con-frecuencia") return null;
-  const color = compra.nivel === "alto" ? "bg-ok" : compra.nivel === "medio" ? "bg-warn" : "bg-brand";
+  const color = compra.nivel === "alto" ? "bg-ok" : compra.nivel === "medio" ? "bg-warn" : "bg-danger";
   return (
     <span
       className="mt-1 flex h-3.5 w-full overflow-hidden rounded-full bg-line"

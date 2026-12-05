@@ -2,7 +2,7 @@ import { ESTADOS_PEDIDO, type EstadoPedido } from "@/lib/catalogo/opciones";
 
 export function InsigniaStock({ stock }: { stock: number }) {
   const clase =
-    stock === 0 ? "bg-brand-soft text-brand" : stock <= 5 ? "bg-warn-soft text-warn" : "bg-ok-soft text-ok";
+    stock === 0 ? "bg-danger-soft text-danger" : stock <= 5 ? "bg-warn-soft text-warn" : "bg-ok-soft text-ok";
   return (
     <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${clase}`}>
       {stock === 0 ? "Agotado" : `${stock} en stock`}

@@ -10,7 +10,7 @@ export function SinAcceso({ correo }: { correo: string }) {
       <div className="w-full max-w-sm text-center">
         <Image src={EMPRESA.logo} alt="" width={72} height={72} className="mx-auto" />
         <div className="mt-6 rounded-2xl border border-line p-6">
-          <ShieldAlert className="mx-auto size-8 text-brand" aria-hidden />
+          <ShieldAlert className="mx-auto size-8 text-danger" aria-hidden />
           <h1 className="mt-3 text-xl font-bold text-balance">Tu cuenta aún no tiene acceso</h1>
           <p className="mt-2 text-sm text-ink-soft">
             Entraste como <strong className="break-all text-ink">{correo}</strong>. Pídele al

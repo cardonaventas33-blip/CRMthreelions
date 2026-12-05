@@ -183,7 +183,7 @@ export function BotonEnviar({
 export function Mensaje({ estado }: { estado: Estado }) {
   if (estado.error) {
     return (
-      <p role="alert" className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">
+      <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">
         {estado.error}
       </p>
     );

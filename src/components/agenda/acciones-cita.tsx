@@ -33,7 +33,7 @@ export function AccionesCita({ id, cancelada }: { id: string; cancelada: boolean
           {cancelada ? <CalendarCheck className="size-4" aria-hidden /> : <CalendarX className="size-4" aria-hidden />}
           {cancelada ? "Volver a la agenda" : "Cancelar cita"}
         </button>
-        <button type="button" onClick={borrar} disabled={pendiente} className={`${boton} text-brand hover:bg-brand-soft`}>
+        <button type="button" onClick={borrar} disabled={pendiente} className={`${boton} text-danger hover:bg-danger-soft`}>
           <Trash2 className="size-4" aria-hidden />
           Borrar cita
         </button>

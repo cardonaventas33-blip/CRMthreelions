@@ -141,7 +141,7 @@ export default async function Catalogo({ searchParams }: Props) {
                     )}
                     <InsigniaStock stock={p.stock} />
                   </div>
-                  {!p.active && <span className="text-xs font-semibold text-brand">Inactivo (no se vende)</span>}
+                  {!p.active && <span className="text-xs font-semibold text-danger">Inactivo (no se vende)</span>}
                 </div>
               </>
             );
