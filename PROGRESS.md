@@ -2,7 +2,9 @@
 
 > Si en otra sesión escribes "continúa", Claude lee este archivo y `docs/PLANO.md` y sigue desde aquí.
 
-## Dorado, Cartera y sin Llantas en el Inicio (4-dic-2026, pedidos del dueño) — listos; falta el permiso para publicar
+## Dorado, Cartera y sin Llantas en el Inicio (4-dic-2026, pedidos del dueño) — PUBLICADOS (4-dic-2026), con permiso del dueño
+- [x] Revisado en la página publicada: el botón "Entrar" ya es dorado y `/cartera` pide sesión; por dentro no se pudo
+  ver (el panel de Claude no tenía sesión en la página publicada). Probado completo en el computador.
 - [x] **Color dorado** (el dueño aceptó cambiar el rojo por un dorado como el del logo). En `globals.css`, `brand` pasa a
   dorado (claro `#8c6420` con letra blanca; oscuro `#d4af61` con letra oscura) y se crea `danger` (el rojo de antes)
   solo para avisos: errores, tareas vencidas, prioridad alta, botones de borrar o quitar, "Agotado", baja en ventas,
@@ -22,7 +24,7 @@
 - [x] Inicio: se quitó la tarjeta **Llantas** (quedan Baterías, Plumillas y Otros productos; si se vende una llanta,
   cuenta en "Otros productos").
 - [x] Probado en computador y celular con datos de prueba (ya borrados; el siguiente pedido sigue siendo el #9).
-  Tipos, lint y compilación sin errores. **Falta publicar.**
+  Tipos, lint y compilación sin errores.
 
 ## Cambio a Distrifiltros (4-dic-2026, pedido por el dueño) — PUBLICADO (4-dic-2026), con permiso del dueño
 - [x] Revisado en la página publicada: la entrada muestra el logo de Distrifiltros, la pestaña dice
