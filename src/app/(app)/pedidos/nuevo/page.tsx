@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ClipboardList, Search } from "lucide-react";
+import { AvisoCartera } from "@/components/cartera/aviso-cartera";
 import { BotonCrearPedido } from "@/components/pedidos/crear-pedido";
+import { hoyColombia } from "@/lib/agenda/fechas";
+import { estadoDeCuenta } from "@/lib/cartera/datos";
 import { listarClientes, obtenerCliente } from "@/lib/clientes/datos";
 
 export const metadata: Metadata = { title: "Nuevo pedido" };
@@ -12,6 +15,8 @@ export default async function NuevoPedido({ searchParams }: Props) {
   const { cliente: clienteId, q } = await searchParams;
   const elegido = clienteId ? await obtenerCliente(clienteId) : null;
   const { filas } = elegido ? { filas: [] } : await listarClientes({ q });
+  // Al elegir el cliente se ve cuánto debe (su cartera) antes de crearle el pedido
+  const cuenta = elegido ? await estadoDeCuenta(elegido, hoyColombia(), { comprobantes: false }) : null;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
@@ -31,6 +36,7 @@ export default async function NuevoPedido({ searchParams }: Props) {
             <p className="text-xl font-semibold">{elegido.trade_name || elegido.name}</p>
             <p className="text-sm text-ink-soft">{[elegido.trade_name ? elegido.name : null, elegido.nit_rut, elegido.city].filter(Boolean).join(" · ")}</p>
           </div>
+          {cuenta && <AvisoCartera clienteId={elegido.id} saldo={cuenta.saldo} vencido={cuenta.vencido} />}
           <div className="sm:max-w-xs">
             <BotonCrearPedido clienteId={elegido.id} texto="Crear pedido para este cliente" />
           </div>

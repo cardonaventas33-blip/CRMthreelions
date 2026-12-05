@@ -2,6 +2,34 @@
 
 > Si en otra sesión escribes "continúa", Claude lee este archivo y `docs/PLANO.md` y sigue desde aquí.
 
+## Cartera en la ficha del cliente y abonos "Reportar pago" (4-dic-2026, pedido del dueño) — listos; falta publicar
+- [x] El dueño mandó capturas de Rexion (pestaña "Cartera" con "Estado de cuenta" y la ventana "Reportar pago" con
+  banco, monto, comprobante y comentario) y pidió: "cuando entre en un cliente (ej. Pedro Pérez), al lado de Pedidos" y
+  que la cartera aparezca al hacer el pedido. No eligió entre las opciones de pagos; se hizo la recomendada: **abonos
+  como Rexion** (se puede pagar por partes), que reemplaza el "Registrar pago" pedido por pedido.
+- [x] Migración `20261205020000_abonos.sql` (aplicada): tabla `client_payments` (cliente, monto, banco, fecha del pago,
+  comprobante en el almacén privado `clientes/<cliente>/pagos/…`, comentario, quién lo reportó). Todo el equipo los ve
+  y los reporta a su nombre; los anula quien lo reportó o un admin; no se editan. 9 de 9 pruebas OK.
+- [x] Saldo = pedidos entregados − abonos. Los abonos pagan primero los pedidos que vencen antes (vencen según el
+  plazo del cliente desde la entrega); si sobra, queda "a favor". Cálculo en `src/lib/cartera/opciones.ts`
+  (`aplicarAbonos`) y datos en `src/lib/cartera/datos.ts` (`estadoDeCuenta`, `listarCartera`).
+- [x] Ficha del cliente: pestaña **Cartera** al lado de Pedidos (dice cuánto debe, ej. "Cartera ($ 30.000)"): Debe,
+  Vencido, Abonado; **Reportar pago** (banco de la lista u otro, monto "150.000", fecha, comprobante foto o PDF de
+  hasta 10 MB — opcional en efectivo —, comentario); Recordar por WhatsApp; pedidos por pagar (con "Abonado X de Y");
+  pagos reportados con enlace al comprobante y **Anular**; pedidos ya pagados. Las pestañas bajan a otra línea si no
+  caben (antes salía una barra de desplazamiento).
+- [x] **Aviso de cartera** al crear el pedido (al elegir el cliente) y en la página de cada pedido: "Este cliente debe
+  $X, y $Y ya está vencido · Ver su cartera" (o "Cartera al día"). En el despacho del pedido entregado: "Abonado…;
+  falta…" o "Pagado con los abonos del cliente".
+- [x] `/cartera`: por cobrar, vencida y al día (con abonos), cada cliente con sus pedidos pendientes, Reportar pago,
+  Recordar por WhatsApp y "Pagos reportados hace poco" (con comprobante y Anular).
+- [x] Probado en computador y celular con el cliente de prueba "PRUEBA Pedro Pérez" (abono de $120.000 con
+  comprobante, $30.000 en efectivo, anular, montos inválidos, sin comprobante). Datos y comprobantes de prueba
+  borrados; el siguiente pedido sigue siendo el #9. Tipos, lint y compilación sin errores. **Falta publicar.**
+- Limpieza pendiente (después de publicar): las columnas `orders.paid_at` y `orders.payment_note` (de la versión
+  anterior de Cartera) quedaron sin uso y vacías; se pueden quitar con una migración y dejar `private.validar_pedido`
+  como antes (un pedido completado no cambia nunca).
+
 ## Dorado, Cartera y sin Llantas en el Inicio (4-dic-2026, pedidos del dueño) — PUBLICADOS (4-dic-2026), con permiso del dueño
 - [x] Revisado en la página publicada: el botón "Entrar" ya es dorado y `/cartera` pide sesión; por dentro no se pudo
   ver (el panel de Claude no tenía sesión en la página publicada). Probado completo en el computador.

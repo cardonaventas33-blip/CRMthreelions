@@ -1,7 +1,101 @@
 import "server-only";
 import { partesColombia } from "@/lib/agenda/fechas";
-import { diasDesde, fechaVence } from "@/lib/cartera/opciones";
+import { aplicarAbonos, fechaVence, type Cargo, type CargoConSaldo } from "@/lib/cartera/opciones";
+import { enlacesFirmados } from "@/lib/clientes/datos";
 import { crearClienteServidor } from "@/lib/supabase/server";
+
+export type Abono = {
+  id: string;
+  client_id: string;
+  amount: number;
+  bank: string;
+  paid_on: string;
+  receipt_path: string | null;
+  note: string | null;
+  reported_by: string;
+  created_at: string;
+  quien: string;
+  /** Enlace temporal para ver el comprobante */
+  comprobante: string | null;
+  cliente?: string;
+};
+
+type PedidoCrudo = {
+  id: string;
+  number: number;
+  total: number | string;
+  user_id: string;
+  client_id: string;
+  delivered_at: string | null;
+  updated_at: string;
+  vendedor: { name: string; email: string } | null;
+};
+
+type AbonoCrudo = Omit<Abono, "amount" | "quien" | "comprobante" | "cliente"> & {
+  amount: number | string;
+  quien: { name: string; email: string } | null;
+  cliente?: { name: string; trade_name: string | null } | null;
+};
+
+const CAMPOS_PEDIDO =
+  "id, number, total, user_id, client_id, delivered_at, updated_at, vendedor:profiles!orders_user_id_fkey(name, email)";
+const CAMPOS_ABONO =
+  "id, client_id, amount, bank, paid_on, receipt_path, note, reported_by, created_at, quien:profiles!client_payments_reported_by_fkey(name, email)";
+
+// Un pedido entregado como "cargo": vence según el plazo del cliente desde la entrega
+function aCargo(p: PedidoCrudo, plazo: number): Cargo {
+  // Los pedidos completados antes de existir los despachos no tienen fecha de entrega: se usa la última modificación
+  const entregado = partesColombia(p.delivered_at ?? p.updated_at).fecha;
+  return {
+    id: p.id,
+    number: p.number,
+    total: Number(p.total),
+    user_id: p.user_id,
+    vendedor: p.vendedor?.name || p.vendedor?.email || "—",
+    entregado,
+    vence: fechaVence(entregado, plazo),
+  };
+}
+
+async function conComprobantes(filas: AbonoCrudo[]): Promise<Abono[]> {
+  const enlaces = await enlacesFirmados(filas.map((a) => a.receipt_path));
+  return filas.map(({ quien, cliente, ...a }) => ({
+    ...a,
+    amount: Number(a.amount),
+    quien: quien?.name || quien?.email || "—",
+    comprobante: a.receipt_path ? (enlaces[a.receipt_path] ?? null) : null,
+    cliente: cliente ? cliente.trade_name || cliente.name : undefined,
+  }));
+}
+
+export type EstadoDeCuenta = ReturnType<typeof aplicarAbonos> & { abonos: Abono[]; error: string | null };
+
+// Estado de cuenta de un cliente: pedidos entregados, abonos y saldo
+export async function estadoDeCuenta(
+  cliente: { id: string; payment_term_days: number },
+  hoy: string,
+  { comprobantes = true } = {},
+): Promise<EstadoDeCuenta> {
+  const supabase = await crearClienteServidor();
+  const [pedidos, abonos] = await Promise.all([
+    supabase.from("orders").select(CAMPOS_PEDIDO).eq("client_id", cliente.id).eq("status", "completado").limit(2000),
+    supabase
+      .from("client_payments")
+      .select(CAMPOS_ABONO)
+      .eq("client_id", cliente.id)
+      .order("paid_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(500),
+  ]);
+  const cargos = ((pedidos.data ?? []) as unknown as PedidoCrudo[]).map((p) => aCargo(p, cliente.payment_term_days));
+  const filas = (abonos.data ?? []) as unknown as AbonoCrudo[];
+  const cuenta = aplicarAbonos(cargos, filas.reduce((suma, a) => suma + Number(a.amount), 0), hoy);
+  return {
+    ...cuenta,
+    abonos: comprobantes ? await conComprobantes(filas) : [],
+    error: pedidos.error || abonos.error ? "No se pudo cargar la cartera de este cliente." : null,
+  };
+}
 
 type ClienteCartera = {
   id: string;
@@ -13,110 +107,53 @@ type ClienteCartera = {
   contactos: { first_name: string; last_name: string; phone: string | null; receives_sales: boolean }[];
 };
 
-export type PedidoPorCobrar = {
-  id: string;
-  number: number;
-  total: number;
-  user_id: string;
-  vendedor: string;
-  /** Día de la entrega (en Colombia) */
-  entregado: string;
-  /** Día en que vence según el plazo del cliente */
-  vence: string;
-  /** Días de vencido (0 o menos = al día) */
-  diasVencido: number;
-};
+export type CarteraCliente = ReturnType<typeof aplicarAbonos> & { cliente: ClienteCartera; pendientes: CargoConSaldo[] };
 
-export type CarteraCliente = {
-  cliente: ClienteCartera;
-  pedidos: PedidoPorCobrar[];
-  total: number;
-  vencido: number;
-};
-
-export type PagoReciente = {
-  id: string;
-  number: number;
-  total: number;
-  user_id: string;
-  paid_at: string;
-  payment_note: string | null;
-  cliente: string;
-};
-
-const CAMPOS =
-  "id, number, total, user_id, delivered_at, updated_at, " +
-  "cliente:clients(id, name, trade_name, city, phone, payment_term_days, contactos:client_contacts(first_name, last_name, phone, receives_sales)), " +
-  "vendedor:profiles!orders_user_id_fkey(name, email)";
-
-// Pedidos entregados sin pagar, agrupados por cliente (primero el que más tiene vencido) y los últimos pagos
+// Cartera de todos los clientes que deben (primero el que más tiene vencido) y los últimos abonos
 export async function listarCartera(hoy: string) {
   const supabase = await crearClienteServidor();
-  const [porCobrar, pagados] = await Promise.all([
-    supabase.from("orders").select(CAMPOS).eq("status", "completado").is("paid_at", null).limit(2000),
+  const [pedidos, abonos, recientes] = await Promise.all([
     supabase
       .from("orders")
-      .select("id, number, total, user_id, paid_at, payment_note, cliente:clients(name, trade_name)")
+      .select(
+        `${CAMPOS_PEDIDO}, cliente:clients(id, name, trade_name, city, phone, payment_term_days, contactos:client_contacts(first_name, last_name, phone, receives_sales))`,
+      )
       .eq("status", "completado")
-      .not("paid_at", "is", null)
-      .order("paid_at", { ascending: false })
+      .limit(5000),
+    supabase.from("client_payments").select("client_id, amount").limit(20000),
+    supabase
+      .from("client_payments")
+      .select(`${CAMPOS_ABONO}, cliente:clients(name, trade_name)`)
+      .order("created_at", { ascending: false })
       .limit(20),
   ]);
 
-  type Crudo = {
-    id: string;
-    number: number;
-    total: number | string;
-    user_id: string;
-    delivered_at: string | null;
-    updated_at: string;
-    cliente: ClienteCartera | null;
-    vendedor: { name: string; email: string } | null;
-  };
+  const abonadoPor = new Map<string, number>();
+  for (const a of (abonos.data ?? []) as { client_id: string; amount: number | string }[]) {
+    abonadoPor.set(a.client_id, (abonadoPor.get(a.client_id) ?? 0) + Number(a.amount));
+  }
 
-  const porCliente = new Map<string, CarteraCliente>();
-  for (const p of (porCobrar.data ?? []) as unknown as Crudo[]) {
+  const porCliente = new Map<string, { cliente: ClienteCartera; cargos: Cargo[] }>();
+  for (const p of (pedidos.data ?? []) as unknown as (PedidoCrudo & { cliente: ClienteCartera | null })[]) {
     if (!p.cliente) continue;
-    // Los pedidos completados antes de existir los despachos no tienen fecha de entrega: se usa la última modificación
-    const entregado = partesColombia(p.delivered_at ?? p.updated_at).fecha;
-    const vence = fechaVence(entregado, p.cliente.payment_term_days);
-    const pedido: PedidoPorCobrar = {
-      id: p.id,
-      number: p.number,
-      total: Number(p.total),
-      user_id: p.user_id,
-      vendedor: p.vendedor?.name || p.vendedor?.email || "—",
-      entregado,
-      vence,
-      diasVencido: diasDesde(vence, hoy),
-    };
-    const grupo = porCliente.get(p.cliente.id) ?? { cliente: p.cliente, pedidos: [], total: 0, vencido: 0 };
-    grupo.pedidos.push(pedido);
-    grupo.total += pedido.total;
-    if (pedido.diasVencido > 0) grupo.vencido += pedido.total;
+    const grupo = porCliente.get(p.cliente.id) ?? { cliente: p.cliente, cargos: [] };
+    grupo.cargos.push(aCargo(p, p.cliente.payment_term_days));
     porCliente.set(p.cliente.id, grupo);
   }
 
-  const clientes = [...porCliente.values()]
-    .map((g) => ({ ...g, pedidos: g.pedidos.sort((a, b) => a.vence.localeCompare(b.vence) || a.number - b.number) }))
-    .sort((a, b) => b.vencido - a.vencido || b.total - a.total);
-
-  type CrudoPago = Omit<PagoReciente, "total" | "cliente"> & {
-    total: number | string;
-    cliente: { name: string; trade_name: string | null } | null;
-  };
-  const recientes: PagoReciente[] = ((pagados.data ?? []) as unknown as CrudoPago[]).map((p) => ({
-    ...p,
-    total: Number(p.total),
-    cliente: p.cliente ? p.cliente.trade_name || p.cliente.name : "—",
-  }));
+  const clientes: CarteraCliente[] = [...porCliente.values()]
+    .map(({ cliente, cargos }) => {
+      const cuenta = aplicarAbonos(cargos, abonadoPor.get(cliente.id) ?? 0, hoy);
+      return { ...cuenta, cliente, pendientes: cuenta.cargos.filter((c) => c.pendiente > 0) };
+    })
+    .filter((c) => c.saldo > 0)
+    .sort((a, b) => b.vencido - a.vencido || b.saldo - a.saldo);
 
   return {
     clientes,
-    recientes,
-    total: clientes.reduce((suma, c) => suma + c.total, 0),
+    recientes: await conComprobantes((recientes.data ?? []) as unknown as AbonoCrudo[]),
+    total: clientes.reduce((suma, c) => suma + c.saldo, 0),
     vencido: clientes.reduce((suma, c) => suma + c.vencido, 0),
-    pedidos: clientes.reduce((suma, c) => suma + c.pedidos.length, 0),
-    error: porCobrar.error || pagados.error ? "No se pudo cargar la cartera." : null,
+    error: pedidos.error || abonos.error || recientes.error ? "No se pudo cargar la cartera." : null,
   };
 }

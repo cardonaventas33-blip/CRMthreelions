@@ -15,13 +15,16 @@ import {
   Users,
 } from "lucide-react";
 import { TarjetaCita } from "@/components/agenda/tarjeta-cita";
+import { EstadoCuenta } from "@/components/cartera/estado-cuenta";
 import { BotonImportante } from "@/components/clientes/boton-importante";
 import { InsigniaPedido } from "@/components/catalogo/insignias";
 import { InsigniaEstado, InsigniasDocumentos } from "@/components/clientes/insignias";
 import { FormularioInteraccion } from "@/components/clientes/interacciones";
 import { BotonCrearPedido } from "@/components/pedidos/crear-pedido";
 import { listarCitas } from "@/lib/agenda/datos";
+import { hoyColombia } from "@/lib/agenda/fechas";
 import { ZONAS, type Zona } from "@/lib/agenda/opciones";
+import { estadoDeCuenta } from "@/lib/cartera/datos";
 import { listarPedidos } from "@/lib/catalogo/datos";
 import { enlacesFirmados, listarInteracciones, obtenerCliente } from "@/lib/clientes/datos";
 import {
@@ -33,6 +36,7 @@ import {
   pesos,
 } from "@/lib/clientes/opciones";
 import { numeroWhatsApp } from "@/lib/contacto";
+import { EMPRESA } from "@/lib/empresa";
 import { iniciales } from "@/lib/roles";
 import { obtenerUsuarioActual } from "@/lib/sesion";
 
@@ -73,8 +77,9 @@ export default async function FichaCliente({ params, searchParams }: Props) {
   if (!cliente) notFound();
 
   const ahora = Date.now();
+  const hoy = hoyColombia(ahora);
   const unAnio = 365 * 24 * 60 * 60 * 1000;
-  const [enlaces, interacciones, { pedidos }, { citas }, yo] = await Promise.all([
+  const [enlaces, interacciones, { pedidos }, { citas }, yo, cuenta] = await Promise.all([
     enlacesFirmados([
       cliente.photo_url,
       cliente.rut_doc_url,
@@ -92,6 +97,8 @@ export default async function FichaCliente({ params, searchParams }: Props) {
       limite: 200,
     }),
     obtenerUsuarioActual(),
+    // Cartera: los comprobantes solo se firman si se abre esa pestaña
+    estadoDeCuenta(cliente, hoy, { comprobantes: pestana === "cartera" }),
   ]);
   const comprado = pedidos.filter((p) => p.status === "completado").reduce((suma, p) => suma + p.total, 0);
   const yaPaso = (c: { end_at: string }) => new Date(c.end_at).getTime() < ahora;
@@ -104,6 +111,7 @@ export default async function FichaCliente({ params, searchParams }: Props) {
     { clave: "interacciones", nombre: `Interacciones (${interacciones.length})` },
     { clave: "citas", nombre: `Citas (${citasProximas.filter((c) => !c.cancelled).length})` },
     { clave: "pedidos", nombre: `Pedidos (${pedidos.length})` },
+    { clave: "cartera", nombre: cuenta.saldo > 0 ? `Cartera (${pesos(cuenta.saldo)})` : "Cartera" },
   ];
   const activa = pestanas.some((p) => p.clave === pestana) ? pestana : "datos";
   const nombreSede = (idSede: string | null) => cliente.sedes.find((s) => s.id === idSede)?.name;
@@ -148,15 +156,15 @@ export default async function FichaCliente({ params, searchParams }: Props) {
       </div>
 
       {/* Pestañas */}
-      {/* La línea de abajo es una sombra (no un borde) para que no aparezca una barra de desplazamiento */}
-      <nav aria-label="Secciones del cliente" className="mt-6 flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]">
+      {/* Si no caben, las pestañas bajan a otra línea (así ninguna queda escondida). La línea de abajo es una sombra */}
+      <nav aria-label="Secciones del cliente" className="mt-6 flex flex-wrap gap-x-1 shadow-[inset_0_-1px_0_var(--color-line)]">
         {pestanas.map((p) => (
           <Link
             key={p.clave}
             href={`/clientes/${cliente.id}?pestana=${p.clave}`}
             scroll={false}
             aria-current={activa === p.clave ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-semibold whitespace-nowrap ${
+            className={`inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap sm:px-4 ${
               activa === p.clave ? "border-brand text-brand" : "border-transparent text-ink-soft hover:text-ink"
             }`}
           >
@@ -411,6 +419,22 @@ export default async function FichaCliente({ params, searchParams }: Props) {
               ))}
             </ul>
           )}
+        </section>
+      )}
+
+      {activa === "cartera" && (
+        <section className="mt-6 rounded-xl border border-line p-4 sm:p-5">
+          <h2 className="mb-1 font-semibold">Estado de cuenta</h2>
+          <p className="mb-4 text-sm text-ink-soft">
+            Pedidos entregados y pagos de este cliente. Plazo: {nombrePlazo(cliente.payment_term_days)} (vence desde la entrega).
+          </p>
+          <EstadoCuenta
+            cliente={cliente}
+            cuenta={cuenta}
+            hoy={hoy}
+            firma={[yo?.nombre, EMPRESA.nombre].filter(Boolean).join("\n")}
+            puedeAnular={(reportadoPor) => yo?.rol === "admin" || yo?.id === reportadoPor}
+          />
         </section>
       )}
     </div>

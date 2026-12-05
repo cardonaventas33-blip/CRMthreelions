@@ -7,9 +7,12 @@ import { AccionesDespacho } from "@/components/despachos/acciones-despacho";
 import { AvisoWhatsApp, DatosDespacho, InsigniaDespacho } from "@/components/despachos/tarjeta-despacho";
 import { EditorPedido } from "@/components/pedidos/editor";
 import { EnviarPedido } from "@/components/pedidos/enviar-pedido";
-import { hoyColombia, partesColombia, textoFecha } from "@/lib/agenda/fechas";
-import { estadoVence, fechaVence } from "@/lib/cartera/opciones";
+import { AvisoCartera } from "@/components/cartera/aviso-cartera";
+import { hoyColombia, textoFecha } from "@/lib/agenda/fechas";
+import { estadoDeCuenta } from "@/lib/cartera/datos";
+import { estadoVence } from "@/lib/cartera/opciones";
 import { listarCategorias, obtenerPedido } from "@/lib/catalogo/datos";
+import { pesos } from "@/lib/clientes/opciones";
 import { nombrePlazo } from "@/lib/clientes/opciones";
 import { estadoDespacho } from "@/lib/despachos/opciones";
 import { EMPRESA } from "@/lib/empresa";
@@ -38,31 +41,24 @@ export default async function PaginaPedido({ params }: Props) {
   const envio = estadoDespacho(pedido);
   const aviso = envio === "despachado" ? <AvisoWhatsApp pedido={pedido} cliente={pedido.cliente} hoy={hoy} firma={firma} /> : null;
 
-  // Cartera: un pedido entregado queda por cobrar hasta que se registra su pago
+  // Cartera del cliente: el aviso de arriba y, si ya se entregó, cuánto falta de este pedido
+  const cuenta = pedido.cliente ? await estadoDeCuenta(pedido.cliente, hoy, { comprobantes: false }) : null;
+  const esteCargo = cuenta?.cargos.find((c) => c.id === pedido.id) ?? null;
   const corta = (fecha: string) => textoFecha(fecha, { day: "numeric", month: "short", year: "numeric" });
-  const vence =
-    envio === "entregado" && !pedido.paid_at
-      ? fechaVence(partesColombia(pedido.delivered_at ?? pedido.updated_at).fecha, pedido.cliente?.payment_term_days ?? 0)
-      : null;
   const pago =
-    envio !== "entregado" ? null : pedido.paid_at ? (
-      <p className="rounded-xl bg-ok-soft px-3 py-2 text-sm">
-        Pagado el {corta(partesColombia(pedido.paid_at).fecha)}
-        {pedido.payment_note ? ` · ${pedido.payment_note}` : ""}.
-      </p>
+    envio !== "entregado" || !esteCargo ? null : esteCargo.pendiente === 0 ? (
+      <p className="rounded-xl bg-ok-soft px-3 py-2 text-sm">Pagado con los abonos del cliente.</p>
     ) : (
-      vence && (
-        <p
-          className={`rounded-xl px-3 py-2 text-sm ${
-            estadoVence(vence, hoy).tono === "vencido" ? "bg-danger-soft text-danger" : "bg-warn-soft text-warn"
-          }`}
-        >
-          Por cobrar: vence el {corta(vence)} ({estadoVence(vence, hoy).texto.toLowerCase()}).{" "}
-          <Link href="/cartera" className="font-semibold underline">
-            Ver cartera
-          </Link>
-        </p>
-      )
+      <p
+        className={`rounded-xl px-3 py-2 text-sm ${
+          estadoVence(esteCargo.vence, hoy).tono === "vencido" ? "bg-danger-soft text-danger" : "bg-warn-soft text-warn"
+        }`}
+      >
+        {esteCargo.abonado > 0
+          ? `Abonado ${pesos(esteCargo.abonado)}; falta ${pesos(esteCargo.pendiente)}. `
+          : "Por cobrar. "}
+        Vence el {corta(esteCargo.vence)} ({estadoVence(esteCargo.vence, hoy).texto.toLowerCase()}).
+      </p>
     );
   const despacho = envio && (
     <section className="rounded-xl border border-line p-4 sm:p-5">
@@ -104,6 +100,13 @@ export default async function PaginaPedido({ params }: Props) {
         <span>Vendedor: {pedido.vendedor?.name || pedido.vendedor?.email || "—"}</span>
         <span>Creado: {formatoFecha.format(new Date(pedido.created_at))}</span>
       </p>
+
+      {/* Lo que debe este cliente (para tenerlo en cuenta antes de venderle) */}
+      {pedido.cliente && cuenta && (
+        <div className="mt-4">
+          <AvisoCartera clienteId={pedido.cliente.id} saldo={cuenta.saldo} vencido={cuenta.vencido} />
+        </div>
+      )}
 
       <div className="mt-8">
         <EditorPedido

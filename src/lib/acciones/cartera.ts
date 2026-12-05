@@ -3,68 +3,82 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { EstadoAccion } from "@/lib/acciones/tipos";
+import { esFecha, hoyColombia } from "@/lib/agenda/fechas";
+import { BANCOS, EFECTIVO, OTRO_BANCO, leerMonto } from "@/lib/cartera/opciones";
+import { pesos } from "@/lib/clientes/opciones";
 import { obtenerUsuarioActual } from "@/lib/sesion";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
-const SIN_PERMISO = "Solo el vendedor de este pedido o un administrador puede registrar su pago.";
+const SIN_PERMISO = "Tu cuenta no tiene permiso para esto.";
 const uuid = z.uuid();
 
-function mensajeError(error: { code?: string; message?: string }, porDefecto: string) {
-  if (error.code === "P0001" && error.message) return error.message;
-  if (error.code === "42501") return SIN_PERMISO;
-  if (error.code === "23514") return "La nota es muy larga (máximo 300).";
-  return porDefecto;
+function refrescar() {
+  revalidatePath("/", "layout");
 }
 
-function refrescar(id: string) {
-  revalidatePath("/cartera");
-  revalidatePath(`/pedidos/${id}`);
-  revalidatePath("/clientes", "layout");
-  revalidatePath("/");
-}
-
-async function puedeTrabajar() {
+// "Reportar pago": banco, monto, fecha, comprobante (ya subido al almacén) y comentario
+export async function reportarPago(_antes: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const yo = await obtenerUsuarioActual();
-  return Boolean(yo && yo.rol !== "pendiente");
+  if (!yo || yo.rol === "pendiente") return { error: SIN_PERMISO };
+  const leer = (clave: string) => String(datos.get(clave) ?? "").trim();
+
+  const clienteId = leer("client_id");
+  if (!uuid.safeParse(clienteId).success) return { error: "Datos no válidos." };
+  const ruta = leer("receipt_path") || null;
+  const supabase = await crearClienteServidor();
+  // Si algo falla, el comprobante que ya se subió se borra para no dejarlo suelto
+  const fallar = async (error: string): Promise<EstadoAccion> => {
+    if (ruta && ruta.startsWith(`${clienteId}/pagos/`)) await supabase.storage.from("clientes").remove([ruta]);
+    return { error };
+  };
+
+  const elegido = leer("bank");
+  if (!(BANCOS as readonly string[]).includes(elegido)) return fallar("Elige el banco (o «Efectivo»).");
+  const banco = elegido === OTRO_BANCO ? leer("bank_otro") : elegido;
+  if (!banco) return fallar("Escribe el nombre del banco.");
+  if (banco.length > 60) return fallar("El nombre del banco es muy largo.");
+
+  const monto = leerMonto(leer("amount"));
+  if (monto === null || monto <= 0) return fallar("Escribe el monto del pago (solo números, por ejemplo 150.000).");
+  if (monto > 10_000_000_000) return fallar("El monto es demasiado grande.");
+
+  const fecha = leer("paid_on");
+  if (!esFecha(fecha)) return fallar("Elige la fecha del pago.");
+  if (fecha > hoyColombia()) return fallar("La fecha del pago no puede ser después de hoy.");
+
+  if (ruta && (!ruta.startsWith(`${clienteId}/pagos/`) || ruta.includes(".."))) return fallar("Datos no válidos.");
+  if (!ruta && banco !== EFECTIVO) return { error: "Sube la foto o el PDF del comprobante del pago." };
+
+  const nota = leer("note");
+  if (nota.length > 1000) return fallar("El comentario es muy largo (máximo 1000).");
+
+  const { error } = await supabase.from("client_payments").insert({
+    client_id: clienteId,
+    amount: monto,
+    bank: banco,
+    paid_on: fecha,
+    receipt_path: ruta,
+    note: nota || null,
+  });
+  if (error) return fallar(error.code === "42501" ? SIN_PERMISO : "No se pudo reportar el pago. Intenta de nuevo.");
+
+  refrescar();
+  return { ok: `Pago de ${pesos(monto)} reportado. Ya se descontó de la cartera.` };
 }
 
-// El cliente pagó: el pedido sale de la cartera (con una nota opcional: transferencia, efectivo…)
-export async function registrarPago(id: string, nota: string): Promise<EstadoAccion> {
-  if (!(await puedeTrabajar())) return { error: SIN_PERMISO };
-  const texto = typeof nota === "string" ? nota.trim() : "";
-  if (!uuid.safeParse(id).success) return { error: "Datos no válidos." };
-  if (texto.length > 300) return { error: "La nota es muy larga (máximo 300)." };
-
-  const supabase = await crearClienteServidor();
-  const { data, error } = await supabase
-    .from("orders")
-    .update({ paid_at: new Date().toISOString(), payment_note: texto || null })
-    .eq("id", id)
-    .eq("status", "completado")
-    .is("paid_at", null)
-    .select("number");
-  if (error) return { error: mensajeError(error, "No se pudo registrar el pago.") };
-  if (!data?.length) return { error: `${SIN_PERMISO} (o el pago ya estaba registrado)` };
-
-  refrescar(id);
-  return { ok: `Pago del pedido #${data[0].number} registrado.` };
-}
-
-// Por si se registró por error: el pedido vuelve a la cartera
-export async function quitarPago(id: string): Promise<EstadoAccion> {
-  if (!(await puedeTrabajar())) return { error: SIN_PERMISO };
+// Anular un pago reportado por error (solo quien lo reportó o un administrador)
+export async function anularPago(id: string): Promise<EstadoAccion> {
+  const yo = await obtenerUsuarioActual();
+  if (!yo || yo.rol === "pendiente") return { error: SIN_PERMISO };
   if (!uuid.safeParse(id).success) return { error: "Datos no válidos." };
 
   const supabase = await crearClienteServidor();
-  const { data, error } = await supabase
-    .from("orders")
-    .update({ paid_at: null, payment_note: null })
-    .eq("id", id)
-    .not("paid_at", "is", null)
-    .select("number");
-  if (error) return { error: mensajeError(error, "No se pudo quitar el pago.") };
-  if (!data?.length) return { error: SIN_PERMISO };
+  const { data, error } = await supabase.from("client_payments").delete().eq("id", id).select("receipt_path, amount");
+  if (error) return { error: "No se pudo anular el pago." };
+  if (!data?.length) return { error: "Solo quien reportó el pago o un administrador puede anularlo." };
+  const ruta = data[0].receipt_path as string | null;
+  if (ruta) await supabase.storage.from("clientes").remove([ruta]);
 
-  refrescar(id);
-  return { ok: `El pedido #${data[0].number} volvió a la cartera.` };
+  refrescar();
+  return { ok: `Pago de ${pesos(Number(data[0].amount))} anulado. Volvió a la cartera.` };
 }
